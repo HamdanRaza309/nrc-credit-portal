@@ -116,7 +116,7 @@ export const useCreditStore = create<CreditState>()(
     }),
     {
       name: 'nrc-credit-portal',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => localStorage),
       // Older demo data used the single-person role model; start fresh.
       migrate: () => initialData() as unknown as CreditState,

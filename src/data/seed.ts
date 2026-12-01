@@ -28,8 +28,23 @@ function futureDate(days: number): string {
   return new Date(Date.now() + days * DAY_MS).toISOString().slice(0, 10)
 }
 
+// The generator below was written for a larger team; every seat now maps to the one person on that level.
+const SEAT_TO_ACCOUNT: Record<string, string> = {
+  'faisal.rahman': 'fahad',
+  'aisha.khan': 'fahad',
+  'omar.haddad': 'fahad',
+  'suresh.menon': 'suresh',
+  'mariam.alali': 'suresh',
+  'george.thomas': 'suresh',
+  'khalid.alsuwaidi': 'priya',
+  'priya.nair': 'priya',
+  'hamad.alnuaimi': 'khalid',
+  'sultan.almarzouqi': 'khalid',
+  'ahmed.alzaabi': 'khalid',
+}
+
 function user(id: string): UserAccount {
-  return USERS_BY_ID[id]
+  return USERS_BY_ID[SEAT_TO_ACCOUNT[id] ?? id]
 }
 
 type ReviewFields = Pick<ApprovalStageData, 'observations' | 'recommendedLimit' | 'creditPeriod' | 'modeOfPayment'>
@@ -44,7 +59,7 @@ function review(
   const reviewer = user(reviewerId)
   return {
     stage,
-    reviewerId,
+    reviewerId: reviewer.id,
     decision,
     ...fields,
     reviewerName: reviewer.name,
@@ -158,7 +173,7 @@ function handWrittenApplications(): SeedApplication[] {
       reviews: [],
     },
     {
-      status: 'pending_gm',
+      status: 'pending_cfo',
       submittedAt: gulfSpanSubmitted,
       submittedById: faisal.id,
       submittedBy: faisal.name,
@@ -227,7 +242,7 @@ function handWrittenApplications(): SeedApplication[] {
       ],
     },
     {
-      status: 'pending_ceo',
+      status: 'pending_chairman',
       submittedAt: deiraSubmitted,
       submittedById: omar.id,
       submittedBy: omar.name,
@@ -284,8 +299,8 @@ function handWrittenApplications(): SeedApplication[] {
           creditPeriod: '60 days',
           modeOfPayment: 'Post-dated cheque',
         }),
-        review('gm', 'khalid.alsuwaidi', 'approved', pastDate(4, 14), {
-          observations: 'Partnership deed and sponsor documents checked by Legal. Agree with Credit Control, reduce to 400,000 until the tower reaches structure stage.',
+        review('cfo', 'khalid.alsuwaidi', 'approved', pastDate(4, 14), {
+          observations: 'Bank statements and the latest audited figures reviewed. Agree with Credit Control, reduce to 400,000 until the tower reaches structure stage.',
           recommendedLimit: 400_000,
           creditPeriod: '60 days',
           modeOfPayment: 'Post-dated cheque',
@@ -346,13 +361,13 @@ function handWrittenApplications(): SeedApplication[] {
           creditPeriod: '60 days',
           modeOfPayment: 'Post-dated cheque',
         }),
-        review('gm', 'priya.nair', 'approved', pastDate(17, 14), {
+        review('cfo', 'priya.nair', 'approved', pastDate(17, 14), {
           observations: 'Documents in order. Approve.',
           recommendedLimit: 300_000,
           creditPeriod: '60 days',
           modeOfPayment: 'Post-dated cheque',
         }),
-        review('ceo', 'hamad.alnuaimi', 'approved', pastDate(14, 14), {
+        review('chairman', 'hamad.alnuaimi', 'approved', pastDate(14, 14), {
           observations: 'Approved at 300,000 with 60 days. Review the limit after the first year.',
           recommendedLimit: 300_000,
           creditPeriod: '60 days',
@@ -413,7 +428,7 @@ function handWrittenApplications(): SeedApplication[] {
           creditPeriod: '30 days',
           modeOfPayment: 'Current-dated cheque',
         }),
-        review('gm', 'khalid.alsuwaidi', 'rejected', pastDate(25, 14), {
+        review('cfo', 'khalid.alsuwaidi', 'rejected', pastDate(25, 14), {
           observations:
             'Rejected. Bank statement shows two returned cheques in August, Chamber of Commerce certificate missing and no trade references. Customer can continue on cash terms and reapply after 12 months.',
           recommendedLimit: null,
@@ -448,7 +463,7 @@ function createRandom(seed: number) {
 
 type Random = ReturnType<typeof createRandom>
 
-type Outcome = 'pending_l1' | 'pending_gm' | 'pending_ceo' | 'approved' | 'rejected_l1' | 'rejected_gm' | 'rejected_ceo'
+type Outcome = 'pending_l1' | 'pending_cfo' | 'pending_chairman' | 'approved' | 'rejected_l1' | 'rejected_cfo' | 'rejected_chairman'
 
 type Division = 'Readymix Concrete' | 'Concrete Blocks' | 'Precast' | 'Aggregates & Sand'
 
@@ -470,7 +485,7 @@ const COMPANIES: CompanySpec[] = [
   { name: 'Hatta Quarry Haulage LLC', emirate: 'Dubai', nature: 'Earthmoving and haulage', division: 'Aggregates & Sand', amount: 400_000, daysAgo: 152, outcome: 'approved' },
   { name: 'Ras Al Khaimah Infra Projects LLC', emirate: 'Ras Al Khaimah', nature: 'Infrastructure contractor', division: 'Precast', amount: 850_000, daysAgo: 143, outcome: 'approved' },
   { name: 'Dubai South Logistics Builders LLC', emirate: 'Dubai', nature: 'Warehouse and logistics construction', division: 'Readymix Concrete', amount: 1_350_000, daysAgo: 134, outcome: 'approved' },
-  { name: 'Al Reem Coastal Developments', emirate: 'Abu Dhabi', nature: 'Mixed-use property developer', division: 'Readymix Concrete', amount: 2_200_000, daysAgo: 127, outcome: 'rejected_ceo' },
+  { name: 'Al Reem Coastal Developments', emirate: 'Abu Dhabi', nature: 'Mixed-use property developer', division: 'Readymix Concrete', amount: 2_200_000, daysAgo: 127, outcome: 'rejected_chairman' },
   { name: 'Hamriyah Block Traders', emirate: 'Sharjah', nature: 'Block and cement trading', division: 'Concrete Blocks', amount: 300_000, daysAgo: 121, outcome: 'approved' },
   { name: 'Creek Harbour Structures LLC', emirate: 'Dubai', nature: 'Structural concrete contractor', division: 'Readymix Concrete', amount: 1_600_000, daysAgo: 113, outcome: 'approved' },
   { name: 'Al Ain Asphalt & Paving LLC', emirate: 'Abu Dhabi', nature: 'Asphalt and paving works', division: 'Aggregates & Sand', amount: 650_000, daysAgo: 101, outcome: 'approved' },
@@ -480,13 +495,13 @@ const COMPANIES: CompanySpec[] = [
   { name: 'Mleiha Landscaping & Hardscape', emirate: 'Sharjah', nature: 'Landscaping and hardscape', division: 'Aggregates & Sand', amount: 250_000, daysAgo: 66, outcome: 'approved' },
   { name: 'Al Nahda Fit-out & Masonry LLC', emirate: 'Sharjah', nature: 'Masonry and fit-out contractor', division: 'Concrete Blocks', amount: 350_000, daysAgo: 52, outcome: 'approved' },
   { name: 'Saadiyat Marine Works LLC', emirate: 'Abu Dhabi', nature: 'Marine works and quay walls', division: 'Readymix Concrete', amount: 1_950_000, daysAgo: 47, outcome: 'approved' },
-  { name: 'Khor Fakkan Precast Erectors LLC', emirate: 'Sharjah', nature: 'Precast erection contractor', division: 'Precast', amount: 450_000, daysAgo: 41, outcome: 'rejected_gm' },
+  { name: 'Khor Fakkan Precast Erectors LLC', emirate: 'Sharjah', nature: 'Precast erection contractor', division: 'Precast', amount: 450_000, daysAgo: 41, outcome: 'rejected_cfo' },
   { name: 'Jumeirah Bay Civil Contracting', emirate: 'Dubai', nature: 'Civil and infrastructure works', division: 'Readymix Concrete', amount: 1_100_000, daysAgo: 36, outcome: 'approved' },
-  { name: 'Al Dhaid Earthworks Contracting', emirate: 'Sharjah', nature: 'Earthworks and site preparation', division: 'Aggregates & Sand', amount: 500_000, daysAgo: 19, outcome: 'pending_ceo' },
-  { name: 'Umm Al Quwain Home Builders', emirate: 'Umm Al Quwain', nature: 'Villa and townhouse builder', division: 'Concrete Blocks', amount: 400_000, daysAgo: 15, outcome: 'pending_ceo' },
-  { name: 'Nad Al Sheba Building Contracting LLC', emirate: 'Dubai', nature: 'Residential compounds', division: 'Readymix Concrete', amount: 950_000, daysAgo: 13, outcome: 'pending_gm' },
-  { name: 'Al Hamra Boundary Walls & Fencing', emirate: 'Ras Al Khaimah', nature: 'Boundary walls and fencing', division: 'Precast', amount: 300_000, daysAgo: 9, outcome: 'pending_gm' },
-  { name: 'Yas Gate Engineering Contracting LLC', emirate: 'Abu Dhabi', nature: 'Hotel and leisure construction', division: 'Readymix Concrete', amount: 1_450_000, daysAgo: 4, outcome: 'pending_gm' },
+  { name: 'Al Dhaid Earthworks Contracting', emirate: 'Sharjah', nature: 'Earthworks and site preparation', division: 'Aggregates & Sand', amount: 500_000, daysAgo: 19, outcome: 'pending_chairman' },
+  { name: 'Umm Al Quwain Home Builders', emirate: 'Umm Al Quwain', nature: 'Villa and townhouse builder', division: 'Concrete Blocks', amount: 400_000, daysAgo: 15, outcome: 'pending_chairman' },
+  { name: 'Nad Al Sheba Building Contracting LLC', emirate: 'Dubai', nature: 'Residential compounds', division: 'Readymix Concrete', amount: 950_000, daysAgo: 13, outcome: 'pending_cfo' },
+  { name: 'Al Hamra Boundary Walls & Fencing', emirate: 'Ras Al Khaimah', nature: 'Boundary walls and fencing', division: 'Precast', amount: 300_000, daysAgo: 9, outcome: 'pending_cfo' },
+  { name: 'Yas Gate Engineering Contracting LLC', emirate: 'Abu Dhabi', nature: 'Hotel and leisure construction', division: 'Readymix Concrete', amount: 1_450_000, daysAgo: 4, outcome: 'pending_cfo' },
   { name: 'Al Warsan Industrial Construction', emirate: 'Dubai', nature: 'Factory and shed construction', division: 'Readymix Concrete', amount: 850_000, daysAgo: 5, outcome: 'pending_l1' },
   { name: 'Al Jurf Building Materials LLC', emirate: 'Ajman', nature: 'Building materials trading', division: 'Concrete Blocks', amount: 220_000, daysAgo: 3, outcome: 'pending_l1' },
   { name: 'Kalba Road Base Suppliers', emirate: 'Sharjah', nature: 'Road base and aggregate supply', division: 'Aggregates & Sand', amount: 350_000, daysAgo: 2, outcome: 'pending_l1' },
@@ -673,7 +688,7 @@ const L1_APPROVE: ((c: ReviewContext) => string)[] = [
 ]
 
 const GM_AGREE: ((c: ReviewContext) => string)[] = [
-  (c) => `Legal has checked the trade license, sponsor details and signatory authority. No objection to ${c.limit} with ${c.period}.`,
+  (c) => `Cash flow in the last three bank statements comfortably covers ${c.limit} with ${c.period}. No objection from Finance.`,
   () => 'Group exposure to this customer stays inside policy at this level. Agree with Credit Control.',
   (c) => `Signatory powers match the memorandum of association. Recommend we proceed at ${c.limit}.`,
   () => 'Reviewed the bank statement and the security cheque. Fine to proceed as recommended.',
@@ -688,7 +703,7 @@ const GM_REDUCE: ((c: ReviewContext) => string)[] = [
 const CEO_APPROVE: ((c: ReviewContext) => string)[] = [
   (c) => `Approved at ${c.limit} with ${c.period}.`,
   () => 'Approved. Review the limit after twelve months of trading.',
-  () => 'Approved as recommended.',
+  () => 'Trade license, sponsor documents and signatory authority checked by Legal. Approved as recommended.',
   () => 'Approved. Please make sure the security cheque is with Credit Control before the first delivery.',
   (c) => `Approved at ${c.limit}. Sales to keep me informed if monthly billing goes above the limit.`,
 ]
@@ -698,11 +713,11 @@ const REJECTIONS: Record<ReviewStage, string[]> = {
     'Rejected. The bank statement shows three returned cheques in the last quarter and the trade license expires within two months. Customer can continue on cash.',
     'Rejected at this stage. No trade references were provided and the declared annual sales do not support the amount requested. They can reapply after a year of cash trading.',
   ],
-  gm: [
-    'Rejected. Legal found that the authorised signatory on the application is not listed in the memorandum of association. The customer may resubmit with corrected documents.',
-  ],
-  ceo: [
+  cfo: [
     'Rejected. Our total exposure to this developer and its affiliates is already above our comfort level. Supply on cash or against a bank guarantee only.',
+  ],
+  chairman: [
+    'Rejected. Legal found that the authorised signatory on the application is not listed in the memorandum of association. The customer may resubmit with corrected documents.',
   ],
 }
 
@@ -817,7 +832,7 @@ function generateApplication(spec: CompanySpec, index: number, random: Random): 
 
   const requestedPeriod = random.pick(PERIODS)
   const missingDocuments: DocumentKey[] =
-    spec.outcome === 'rejected_l1' || spec.outcome === 'rejected_gm'
+    spec.outcome === 'rejected_l1' || spec.outcome === 'rejected_cfo'
       ? ['chamberOfCommerce', 'securityCheque']
       : random.chance(0.25)
         ? [random.pick<DocumentKey>(['securityCheque', 'chamberOfCommerce', 'signatoryPassport'])]
@@ -890,12 +905,12 @@ function statusFor(outcome: Outcome): ApplicationStatus {
 
 const STAGES_DECIDED: Record<Outcome, ReviewStage[]> = {
   pending_l1: [],
-  pending_gm: ['divisional'],
-  pending_ceo: ['divisional', 'gm'],
-  approved: ['divisional', 'gm', 'ceo'],
+  pending_cfo: ['divisional'],
+  pending_chairman: ['divisional', 'cfo'],
+  approved: ['divisional', 'cfo', 'chairman'],
   rejected_l1: ['divisional'],
-  rejected_gm: ['divisional', 'gm'],
-  rejected_ceo: ['divisional', 'gm', 'ceo'],
+  rejected_cfo: ['divisional', 'cfo'],
+  rejected_chairman: ['divisional', 'cfo', 'chairman'],
 }
 
 function buildReviews(
@@ -924,7 +939,7 @@ function buildReviews(
         ? index % 2 === 0
           ? 'suresh.menon'
           : MANAGER_FOR_DIVISION[spec.division]
-        : stage === 'gm'
+        : stage === 'cfo'
           ? GM_REVIEWERS[Math.floor(index / 2) % GM_REVIEWERS.length]
           : CEO_REVIEWERS[index % CEO_REVIEWERS.length]
 
@@ -942,7 +957,7 @@ function buildReviews(
       limit = random.chance(0.45) ? spec.amount : roundDown50k(spec.amount * (0.7 + random.next() * 0.25))
       if (period === '90 days' && random.chance(0.6)) period = '60 days'
       observations = L1_APPROVE[(index + 2) % L1_APPROVE.length]({ limit: dhs(limit), period, bank, years })
-    } else if (stage === 'gm') {
+    } else if (stage === 'cfo') {
       const reduce = limit >= 600_000 && random.chance(0.35)
       if (reduce) limit = roundDown50k(limit * 0.8)
       const pool = reduce ? GM_REDUCE : GM_AGREE
@@ -959,7 +974,7 @@ function buildReviews(
 /* Assembly and checks                                                 */
 /* ------------------------------------------------------------------ */
 
-const STAGE_ORDER: ReviewStage[] = ['divisional', 'gm', 'ceo']
+const STAGE_ORDER: ReviewStage[] = ['divisional', 'cfo', 'chairman']
 
 function covers(account: UserAccount, division: string): boolean {
   return account.divisions === 'all' || account.divisions.includes(division)
@@ -967,7 +982,7 @@ function covers(account: UserAccount, division: string): boolean {
 
 function expectedStatus(reviews: ApprovalStageData[]): ApplicationStatus {
   if (reviews.some((item) => item.decision === 'rejected')) return 'rejected'
-  return (['pending_l1', 'pending_gm', 'pending_ceo', 'approved'] as const)[reviews.length]
+  return (['pending_l1', 'pending_cfo', 'pending_chairman', 'approved'] as const)[reviews.length]
 }
 
 function checkConsistency(applications: CreditApplication[]) {

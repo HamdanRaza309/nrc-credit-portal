@@ -5,15 +5,10 @@ import { Check, ChevronDown, LogOut } from 'lucide-react'
 import { toast } from 'sonner'
 import { USERS } from '@/data/users'
 import { SPRING_SNAPPY } from '@/lib/motion'
-import { isWaitingOn, LEVELS, ROLE_ORDER } from '@/lib/workflow'
+import { isWaitingOn, LEVELS } from '@/lib/workflow'
 import { useCreditStore, useSignedInUser } from '@/store/useCreditStore'
 import { PersonAvatar } from './PersonAvatar'
 
-const GROUPS = ROLE_ORDER.map((role) => ({
-  role,
-  title: role === 'sales' ? 'Sales staff' : `${LEVELS[role].levelName}: ${LEVELS[role].label}`,
-  users: USERS.filter((user) => user.role === role),
-}))
 
 export function AccountMenu({ compact = false }: { compact?: boolean }) {
   const user = useSignedInUser()
@@ -92,35 +87,30 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
               Demo accounts. Pick anyone to see the portal as they would, no password needed here.
             </p>
             <div className="overflow-y-auto p-1.5">
-              {GROUPS.map((group) => (
-                <div key={group.role} className="pb-1">
-                  <p className="px-3 pb-1 pt-2.5 text-xs text-muted">{group.title}</p>
-                  {group.users.map((item) => {
-                    const selected = item.id === user.id
-                    const waiting = waitingCount[item.id]
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={selected}
-                        onClick={() => choose(item.id)}
-                        className={`flex w-full items-center gap-3 rounded-control px-3 py-2 text-left transition-colors ${selected ? 'bg-active' : 'hover:bg-raised'}`}
-                      >
-                        <PersonAvatar name={item.name} id={item.id} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-medium">{item.name}</span>
-                          <span className="block truncate text-xs text-muted">{item.title}</span>
-                        </span>
-                        <span className="flex flex-none items-center gap-2 text-xs">
-                          {item.role !== 'sales' && waiting > 0 && <span className="num font-medium text-hue">{waiting} waiting</span>}
-                          {selected && <Check className="size-4 text-ink" strokeWidth={2} />}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-              ))}
+              {USERS.map((item) => {
+                const selected = item.id === user.id
+                const waiting = waitingCount[item.id]
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={selected}
+                    onClick={() => choose(item.id)}
+                    className={`flex w-full items-center gap-3 rounded-control px-3 py-2 text-left transition-colors ${selected ? 'bg-active' : 'hover:bg-raised'}`}
+                  >
+                    <PersonAvatar name={item.name} id={item.id} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-medium">{item.name}</span>
+                      <span className="block text-xs leading-4 text-muted">{LEVELS[item.role].levelName} · {item.title}</span>
+                    </span>
+                    <span className="flex flex-none items-center gap-2 text-xs">
+                      {item.role !== 'sales' && waiting > 0 && <span className="num font-medium text-hue">{waiting} waiting</span>}
+                      {selected && <Check className="size-4 text-ink" strokeWidth={2} />}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
             <button
               type="button"

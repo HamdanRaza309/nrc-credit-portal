@@ -20,21 +20,12 @@ const account = (
   divisions,
 })
 
+// One person per level, titled exactly as on the paper form QMS-NRC/CCFAF-F06.
 export const USERS: UserAccount[] = [
-  account('faisal.rahman', 'Faisal Rahman', 'Sales Executive', 'sales', ['Readymix Concrete']),
-  account('aisha.khan', 'Aisha Khan', 'Senior Sales Executive', 'sales', ['Readymix Concrete', 'Aggregates & Sand']),
-  account('omar.haddad', 'Omar Haddad', 'Sales Engineer', 'sales', ['Concrete Blocks', 'Precast']),
-
-  account('suresh.menon', 'Suresh Menon', 'Group Credit Controller', 'divisional', 'all'),
-  account('mariam.alali', 'Mariam Al Ali', 'Divisional Manager, Readymix', 'divisional', ['Readymix Concrete', 'Aggregates & Sand']),
-  account('george.thomas', 'George Thomas', 'Divisional Manager, Blocks & Precast', 'divisional', ['Concrete Blocks', 'Precast']),
-
-  account('khalid.alsuwaidi', 'Khalid Al Suwaidi', 'GM, CCD & Legal', 'gm', 'all'),
-  account('priya.nair', 'Priya Nair', 'Group CFO', 'gm', 'all'),
-
-  account('hamad.alnuaimi', 'Hamad Al Nuaimi', 'Chief Executive Officer', 'ceo', 'all'),
-  account('sultan.almarzouqi', 'Sultan Al Marzouqi', 'Chairman', 'ceo', 'all'),
-  account('ahmed.alzaabi', 'Ahmed Al Zaabi', 'Vice Chairman', 'ceo', 'all'),
+  account('fahad', 'Fahad Al Hashmi', 'Sales Staff', 'sales', 'all'),
+  account('suresh', 'Suresh Menon', 'Divisional Manager / Group Credit Controller', 'divisional', 'all'),
+  account('priya', 'Priya Nair', 'Group CFO', 'cfo', 'all'),
+  account('khalid', 'Khalid Al Suwaidi', 'G.M. - CCD and Legal / Chairman / Vice Chairman', 'chairman', 'all'),
 ]
 
 export const USERS_BY_ID: Record<string, UserAccount> = Object.fromEntries(USERS.map((user) => [user.id, user]))

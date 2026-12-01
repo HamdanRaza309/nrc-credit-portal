@@ -12,8 +12,8 @@ import { finalLimit, type PipelineStage, type useDashboardData } from './useDash
 // Neutrals darken as credit moves up the chain; the viewer's own stage takes the one hue.
 const STAGE_TONE: Record<PipelineStage['key'], string> = {
   divisional: '#b4b4b2',
-  gm: '#8a8a88',
-  ceo: '#5c5c5a',
+  cfo: '#8a8a88',
+  chairman: '#5c5c5a',
   approved: '#141414',
 }
 const HUE = '#1d5fbf'

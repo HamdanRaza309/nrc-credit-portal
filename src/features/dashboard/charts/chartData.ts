@@ -23,9 +23,9 @@ export function lastMonths(count = 6, now = new Date()): MonthBucket[] {
   })
 }
 
-/** Final limit granted by the CEO level, with the moment it was granted. */
+/** Final limit granted at level 3, with the moment it was granted. */
 export function finalApproval(app: CreditApplication): { limit: number; decidedAt: string } | null {
-  const review = app.reviews.find((item) => item.stage === 'ceo' && item.decision === 'approved')
+  const review = app.reviews.find((item) => item.stage === 'chairman' && item.decision === 'approved')
   return review ? { limit: review.recommendedLimit ?? 0, decidedAt: review.decidedAt } : null
 }
 
@@ -87,16 +87,16 @@ export interface TurnaroundStage {
 
 const STAGE_LABEL: Record<ReviewStage, string> = {
   divisional: 'Credit Controller',
-  gm: 'General Manager',
-  ceo: 'CEO',
+  cfo: 'Group CFO',
+  chairman: 'GM / Chairman',
 }
 
 /** Average days each desk held an application, from the hand-off it received to its own decision. */
 export function turnaround(applications: CreditApplication[]): TurnaroundStage[] {
   const totals: Record<ReviewStage, { days: number; count: number }> = {
     divisional: { days: 0, count: 0 },
-    gm: { days: 0, count: 0 },
-    ceo: { days: 0, count: 0 },
+    cfo: { days: 0, count: 0 },
+    chairman: { days: 0, count: 0 },
   }
   for (const app of applications) {
     let handedOverAt = new Date(app.submittedAt).getTime()

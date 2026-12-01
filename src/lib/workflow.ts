@@ -8,61 +8,61 @@ export interface LevelProfile {
   levelName: string
 }
 
+// Titles exactly as printed on the review sheets of form QMS-NRC/CCFAF-F06.
+const TITLE_L1 = 'Divisional Manager / Group Credit Controller'
+const TITLE_L2 = 'Group CFO'
+const TITLE_L3 = 'G.M. - CCD and Legal / Chairman / Vice Chairman'
+
 export const LEVELS: Record<UserRole, LevelProfile> = {
   sales: { role: 'sales', label: 'Sales Staff', shortLabel: 'Sales', levelName: 'Applicant' },
-  divisional: {
-    role: 'divisional',
-    label: 'Divisional Manager & Credit Controller',
-    shortLabel: 'Credit Controller',
-    levelName: 'Level 1',
-  },
-  gm: { role: 'gm', label: 'General Manager (CCD & Legal / Group CFO)', shortLabel: 'General Manager', levelName: 'Level 2' },
-  ceo: { role: 'ceo', label: 'CEO / Chairman / Vice Chairman', shortLabel: 'CEO', levelName: 'Level 3' },
+  divisional: { role: 'divisional', label: TITLE_L1, shortLabel: 'Credit Controller', levelName: 'Level 1' },
+  cfo: { role: 'cfo', label: TITLE_L2, shortLabel: 'Group CFO', levelName: 'Level 2' },
+  chairman: { role: 'chairman', label: TITLE_L3, shortLabel: 'GM / Chairman', levelName: 'Level 3' },
 }
 
-export const ROLE_ORDER: UserRole[] = ['sales', 'divisional', 'gm', 'ceo']
+export const ROLE_ORDER: UserRole[] = ['sales', 'divisional', 'cfo', 'chairman']
 
-export const REVIEW_STAGES: ReviewStage[] = ['divisional', 'gm', 'ceo']
+export const REVIEW_STAGES: ReviewStage[] = ['divisional', 'cfo', 'chairman']
 
 /** Which status an application sits in while it waits for each reviewer. */
 export const STATUS_AWAITING: Record<ReviewStage, ApplicationStatus> = {
   divisional: 'pending_l1',
-  gm: 'pending_gm',
-  ceo: 'pending_ceo',
+  cfo: 'pending_cfo',
+  chairman: 'pending_chairman',
 }
 
 const NEXT_STATUS_ON_APPROVE: Record<ReviewStage, ApplicationStatus> = {
-  divisional: 'pending_gm',
-  gm: 'pending_ceo',
-  ceo: 'approved',
+  divisional: 'pending_cfo',
+  cfo: 'pending_chairman',
+  chairman: 'approved',
 }
 
 export const STATUS_LABEL: Record<ApplicationStatus, string> = {
   pending_l1: 'Pending Level 1',
-  pending_gm: 'Pending GM',
-  pending_ceo: 'Pending CEO',
+  pending_cfo: 'Pending Group CFO',
+  pending_chairman: 'Pending Chairman',
   approved: 'Approved',
   rejected: 'Rejected',
 }
 
 export const STATUS_DESCRIPTION: Record<ApplicationStatus, string> = {
-  pending_l1: 'Submitted, waiting for the Divisional Manager & Credit Controller',
-  pending_gm: 'Level 1 approved, waiting for the General Manager',
-  pending_ceo: 'Level 2 approved, waiting for the CEO',
+  pending_l1: `Submitted, waiting for the ${TITLE_L1}`,
+  pending_cfo: `Level 1 approved, waiting for the ${TITLE_L2}`,
+  pending_chairman: `Level 2 approved, waiting for the ${TITLE_L3}`,
   approved: 'Final approved. Credit facility accepted',
   rejected: 'Rejected. The workflow has stopped',
 }
 
 export const STAGE_TITLE: Record<ReviewStage, string> = {
-  divisional: 'Divisional Manager & Credit Controller',
-  gm: 'General Manager (CCD & Legal / Group CFO)',
-  ceo: 'CEO / Chairman',
+  divisional: TITLE_L1,
+  cfo: TITLE_L2,
+  chairman: TITLE_L3,
 }
 
 export const STAGE_SHORT: Record<ReviewStage, string> = {
-  divisional: 'Divisional Mgr / Credit Controller',
-  gm: 'General Manager',
-  ceo: 'CEO',
+  divisional: 'Divisional Manager / Group Credit Controller',
+  cfo: 'Group CFO',
+  chairman: 'G.M. - CCD and Legal / Chairman',
 }
 
 export function stageAwaiting(status: ApplicationStatus): ReviewStage | null {
@@ -92,7 +92,7 @@ export function scopeLabel(user: UserAccount): string {
 }
 
 export function isInReview(status: ApplicationStatus): boolean {
-  return status === 'pending_l1' || status === 'pending_gm' || status === 'pending_ceo'
+  return status === 'pending_l1' || status === 'pending_cfo' || status === 'pending_chairman'
 }
 
 export function nextStatus(stage: ReviewStage, decision: 'approved' | 'rejected'): ApplicationStatus {
@@ -100,9 +100,9 @@ export function nextStatus(stage: ReviewStage, decision: 'approved' | 'rejected'
 }
 
 export const APPROVE_LABEL: Record<ReviewStage, string> = {
-  divisional: 'Approve & forward to GM',
-  gm: 'Approve & forward to CEO',
-  ceo: 'Final approve application',
+  divisional: 'Approve & forward to Group CFO',
+  cfo: 'Approve & forward to GM / Chairman',
+  chairman: 'Final approve application',
 }
 
 export const FIRM_TYPES: { value: FirmType; label: string }[] = [

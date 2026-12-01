@@ -41,7 +41,7 @@ function DemoGuide({ user }: { user: UserAccount }) {
               <p className="font-medium">How to try this demo</p>
               <ol className="mt-1 list-inside list-decimal text-muted">
                 <li>{user.role === 'sales' ? 'Press New application and fill in the form, or open one of your applications.' : 'Open an application waiting on you and approve or reject it with your recommendation.'}</li>
-                <li>Use the account menu (top right) to sign in as the next person in the chain: Credit Control, then GM or CFO, then the CEO.</li>
+                <li>Use the account menu (top right) to sign in as the next person in the chain: the Credit Controller, then the Group CFO, then the GM / Chairman.</li>
                 <li>Everything is saved in this browser. Reset demo data in the menu brings the samples back.</li>
               </ol>
             </div>

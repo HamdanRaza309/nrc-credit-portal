@@ -13,13 +13,13 @@ export interface PipelineStage {
 const sumRequested = (apps: CreditApplication[]) => apps.reduce((total, app) => total + app.amountRequested, 0)
 
 export function finalLimit(app: CreditApplication): number | null {
-  return app.reviews.find((review) => review.stage === 'ceo' && review.decision === 'approved')?.recommendedLimit ?? null
+  return app.reviews.find((review) => review.stage === 'chairman' && review.decision === 'approved')?.recommendedLimit ?? null
 }
 
 const PIPELINE_LABEL: Record<PipelineStage['key'], string> = {
   divisional: 'Credit Controller',
-  gm: 'General Manager',
-  ceo: 'CEO',
+  cfo: 'Group CFO',
+  chairman: 'GM / Chairman',
   approved: 'Approved',
 }
 

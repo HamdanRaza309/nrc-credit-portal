@@ -7,14 +7,9 @@ import { BrandMark } from '@/components/layout/BrandMark'
 import { PersonAvatar } from '@/components/layout/PersonAvatar'
 import { Button, FieldShell, TextField } from '@/components/ui'
 import { DEMO_PASSWORD, USERS } from '@/data/users'
-import { LEVELS, ROLE_ORDER } from '@/lib/workflow'
+import { LEVELS } from '@/lib/workflow'
 import { useCreditStore, useCurrentUser } from '@/store/useCreditStore'
 
-const GROUPS = ROLE_ORDER.map((role) => ({
-  role,
-  title: role === 'sales' ? 'Sales staff' : `${LEVELS[role].levelName} · ${LEVELS[role].label}`,
-  users: USERS.filter((user) => user.role === role),
-}))
 
 export function LoginPage() {
   const current = useCurrentUser()
@@ -69,7 +64,7 @@ export function LoginPage() {
           className="my-auto w-full max-w-sm py-12"
         >
           <h1 className="text-2xl font-semibold tracking-[-0.01em]">Sign in to the operations portal</h1>
-          <p className="mt-2 text-[15px] leading-6 text-muted">Credit facility applications and approvals, from sales to the CEO's desk.</p>
+          <p className="mt-2 text-[15px] leading-6 text-muted">Credit facility applications and approvals, from sales to the Chairman's desk.</p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-4">
             <TextField
@@ -82,7 +77,7 @@ export function LoginPage() {
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
-              placeholder="firstname.lastname"
+              placeholder="For example, fahad"
             />
             <FieldShell label="Password" error={error || undefined}>
               {(id, describedBy) => (
@@ -130,31 +125,25 @@ export function LoginPage() {
               Every account uses the password <span className="rounded-[4px] bg-raised px-1.5 py-0.5 font-mono text-ink">{DEMO_PASSWORD}</span>. Pick one to fill the form.
             </span>
           </p>
-          <div className="mt-6 flex flex-col gap-6">
-            {GROUPS.map((group) => (
-              <section key={group.role}>
-                <h3 className="text-xs text-muted">{group.title}</h3>
-                <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
-                  {group.users.map((user) => (
-                    <li key={user.id}>
-                      <button
-                        type="button"
-                        onClick={() => fillAccount(user.id)}
-                        className={`flex h-full w-full items-center gap-3 rounded-card border px-3 py-2.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] ${username === user.id ? 'border-ink bg-raised' : 'border-line hover:border-control hover:bg-raised'}`}
-                      >
-                        <PersonAvatar name={user.name} id={user.id} />
-                        <span className="min-w-0 flex-1 leading-tight">
-                          <span className="block truncate text-[13px] font-medium">{user.name}</span>
-                          <span className="block text-xs leading-4 text-muted">{user.title}</span>
-                          <span className="mt-0.5 block text-[11px] leading-4 text-muted">{user.divisions === 'all' ? 'All divisions' : user.divisions.join(', ')}</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+          <ul className="mt-6 flex flex-col gap-2">
+            {USERS.map((user) => (
+              <li key={user.id}>
+                <button
+                  type="button"
+                  onClick={() => fillAccount(user.id)}
+                  className={`flex w-full items-center gap-4 rounded-card border px-4 py-3.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] ${username === user.id ? 'border-ink bg-raised' : 'border-line hover:border-control hover:bg-raised'}`}
+                >
+                  <PersonAvatar name={user.name} id={user.id} size="lg" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs text-muted">{LEVELS[user.role].levelName}</span>
+                    <span className="block text-sm font-medium leading-5">{user.name}</span>
+                    <span className="block text-[13px] leading-5 text-muted">{user.title}</span>
+                  </span>
+                  <span className="hidden flex-none font-mono text-xs text-muted sm:block">{user.username}</span>
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </aside>
     </div>

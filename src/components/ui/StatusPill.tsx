@@ -3,8 +3,8 @@ import type { ApplicationStatus } from '@/types/credit'
 
 const STATUS_CLASS: Record<ApplicationStatus, string> = {
   pending_l1: 'bg-pill-neutral-bg text-pill-neutral-ink',
-  pending_gm: 'bg-pill-neutral-bg text-pill-neutral-ink',
-  pending_ceo: 'bg-pill-neutral-bg text-pill-neutral-ink',
+  pending_cfo: 'bg-pill-neutral-bg text-pill-neutral-ink',
+  pending_chairman: 'bg-pill-neutral-bg text-pill-neutral-ink',
   approved: 'bg-pill-positive-bg text-pill-positive-ink',
   rejected: 'bg-pill-negative-bg text-pill-negative-ink',
 }

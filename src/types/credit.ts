@@ -1,8 +1,8 @@
-export type UserRole = 'sales' | 'divisional' | 'gm' | 'ceo'
+export type UserRole = 'sales' | 'divisional' | 'cfo' | 'chairman'
 
 export type ReviewStage = Exclude<UserRole, 'sales'>
 
-export type ApplicationStatus = 'pending_l1' | 'pending_gm' | 'pending_ceo' | 'approved' | 'rejected'
+export type ApplicationStatus = 'pending_l1' | 'pending_cfo' | 'pending_chairman' | 'approved' | 'rejected'
 
 export type FirmType = 'sole_proprietor' | 'partnership' | 'llc' | 'corporation'
 

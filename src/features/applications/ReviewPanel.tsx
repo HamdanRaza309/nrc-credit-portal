@@ -10,9 +10,9 @@ import { useCreditStore, useSignedInUser } from '@/store/useCreditStore'
 import type { CreditApplication, ReviewStage, UserAccount } from '@/types/credit'
 
 const OBSERVATION_LABEL: Record<ReviewStage, string> = {
-  divisional: 'Observations and recommendations for credit limit and credit period',
-  gm: 'GM / Group CFO observations and recommendations',
-  ceo: 'CEO final observations and remarks',
+  divisional: "Divisional Manager's and Credit Controller observations/recommendations for credit limit and credit period",
+  cfo: 'Group CFO observations/recommendations for credit limit and credit period',
+  chairman: 'G.M. - CCD and Legal / Chairman / Vice Chairman observations/recommendations for credit limit and credit period',
 }
 
 const PERIOD_SUGGESTIONS = ['30 days', '45 days', '60 days', '75 days', '90 days']
@@ -185,7 +185,7 @@ function ReviewForm({ application, stage, reviewer }: { application: CreditAppli
 
         <div className="grid gap-4 sm:grid-cols-3">
           <TextField
-            label={stage === 'ceo' ? 'Final approved credit limit' : 'Recommended credit limit'}
+            label={stage === 'chairman' ? 'Final approved credit limit' : 'Recommended credit limit'}
             prefix="Dhs"
             inputMode="numeric"
             value={limitText}

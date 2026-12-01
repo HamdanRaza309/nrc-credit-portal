@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Inbox } from 'lucide-react'
 import { Money, Panel, StatusPill } from '@/components/ui'
-import { formatDate, waitingFor } from '@/lib/format'
+import { daysSince, formatDate } from '@/lib/format'
 import { USERS } from '@/data/users'
 import { isOverdue, isWaitingOn, waitingSince } from '@/lib/workflow'
 import { useCreditStore } from '@/store/useCreditStore'
@@ -10,6 +10,11 @@ import type { CreditApplication, UserAccount } from '@/types/credit'
 import { type useDashboardData } from './useDashboardData'
 
 const MAX_ROWS = 3
+
+function daysWaiting(since: string): string {
+  const days = daysSince(since)
+  return days === 0 ? 'arrived today' : days === 1 ? '1 day waiting' : `${days} days waiting`
+}
 
 function QueueRow({ app, meta, trailing, overdue = false }: { app: CreditApplication; meta: string; trailing: ReactNode; overdue?: boolean }) {
   return (
@@ -20,7 +25,7 @@ function QueueRow({ app, meta, trailing, overdue = false }: { app: CreditApplica
       >
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{app.company.businessName}</p>
-          <p className="mt-0.5 truncate text-xs text-muted">
+          <p className="mt-0.5 text-xs text-muted">
             {meta}
             {overdue && <span className="font-medium text-negative"> · Overdue</span>}
           </p>
@@ -64,7 +69,7 @@ export function QueueCard({ user, data }: { user: UserAccount; data: ReturnType<
             <QueueRow
               key={app.id}
               app={app}
-              meta={`${app.id} · waiting ${waitingFor(waitingSince(app))}`}
+              meta={`${app.id} · ${daysWaiting(waitingSince(app))}`}
               overdue={isOverdue(app)}
               trailing={
                 <>
@@ -97,7 +102,7 @@ export function QueueCard({ user, data }: { user: UserAccount; data: ReturnType<
               <QueueRow
                 key={app.id}
                 app={app}
-                meta={`${review.decision === 'approved' ? 'Approved' : 'Rejected'} on ${formatDate(review.decidedAt)}`}
+                meta={`You ${review.decision === 'approved' ? 'approved' : 'rejected'} on ${formatDate(review.decidedAt)}`}
                 trailing={<StatusPill status={app.status} />}
               />
             ))}

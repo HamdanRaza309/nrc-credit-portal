@@ -4,6 +4,8 @@ Operations portal for National Readymix Concrete Co. L.L.C (Ibrahim Lootah Group
 This first module digitises the **Application for Credit Facility** (form `QMS-NRC/CCFAF-F06`) and its
 three-level management approval.
 
+Live demo: https://nrc-credit-portal.vercel.app
+
 ## Trying the demo
 
 See [ACCOUNTS.md](ACCOUNTS.md) for every demo account (password `Nrc@2026`), what each person sees, and a

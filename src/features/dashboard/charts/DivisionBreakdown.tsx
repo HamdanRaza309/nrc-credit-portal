@@ -15,7 +15,11 @@ interface DivisionBreakdownProps {
 }
 
 export function DivisionBreakdown({ applications, highlightDivisions }: DivisionBreakdownProps) {
-  const shares = useMemo(() => divisionBreakdown(applications), [applications])
+  const shares = useMemo(() => {
+    const all = divisionBreakdown(applications)
+    // A viewer scoped to some divisions only sees those rows, not zero rows for the rest.
+    return highlightDivisions?.length ? all.filter((share) => highlightDivisions.includes(share.division)) : all
+  }, [applications, highlightDivisions])
 
   return (
     <BarList

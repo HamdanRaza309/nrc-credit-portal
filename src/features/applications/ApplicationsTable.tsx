@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronRight, Download, Search, X } from 'lucide-react'
+import { ArrowRight, ChevronRight, Download, Search, X } from 'lucide-react'
 import { Button, ButtonLink, Money, Panel, StatusPill } from '@/components/ui'
 import { formatDate } from '@/lib/format'
 import { SPRING_SNAPPY } from '@/lib/motion'
@@ -24,9 +24,11 @@ interface ApplicationsTableProps {
   applications: CreditApplication[]
   title?: string
   description?: string
+  /** Caps the visible rows (after filter and search) and links to the full list. */
+  limit?: number
 }
 
-export function ApplicationsTable({ user, applications, title = 'Applications', description }: ApplicationsTableProps) {
+export function ApplicationsTable({ user, applications, title = 'Applications', description, limit }: ApplicationsTableProps) {
   const navigate = useNavigate()
   const [filter, setFilter] = useState<FilterKey>('all')
   const [query, setQuery] = useState('')
@@ -54,6 +56,7 @@ export function ApplicationsTable({ user, applications, title = 'Applications', 
         .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)),
     [applications, activeFilter, user, deferredQuery],
   )
+  const visibleRows = limit ? rows.slice(0, limit) : rows
 
   return (
     <Panel
@@ -73,7 +76,7 @@ export function ApplicationsTable({ user, applications, title = 'Applications', 
         </Button>
       }
     >
-      <div className="flex flex-col gap-3 px-5 pb-1 pt-2 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 px-5 pb-1 pt-2 xl:flex-row xl:items-center xl:justify-between">
         <div role="tablist" aria-label="Filter by status" className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
           {filters.map((item) => {
             const selected = item.key === activeFilter.key
@@ -93,7 +96,7 @@ export function ApplicationsTable({ user, applications, title = 'Applications', 
             )
           })}
         </div>
-        <label className="relative block md:w-72">
+        <label className="relative block xl:w-72">
           <span className="sr-only">Search applications</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" strokeWidth={1.6} />
           <input
@@ -121,15 +124,15 @@ export function ApplicationsTable({ user, applications, title = 'Applications', 
           <thead>
             <tr className="text-xs text-muted">
               <th className="h-10 pl-5 font-normal">Application</th>
-              <th className="h-10 px-3 text-right font-normal">Requested credit</th>
-              <th className="h-10 px-3 font-normal">Current stage</th>
+              <th className="h-10 whitespace-nowrap px-3 text-right font-normal">Requested credit</th>
+              <th className="h-10 whitespace-nowrap px-3 font-normal">Current stage</th>
               <th className="h-10 px-3 text-right font-normal">Submitted</th>
               <th className="h-10 pr-5" aria-label="Action" />
             </tr>
           </thead>
           <tbody>
             <AnimatePresence initial={false}>
-              {rows.map((app) => {
+              {visibleRows.map((app) => {
                 const mine = isWaitingOn(app, user)
                 return (
                   <motion.tr
@@ -140,22 +143,22 @@ export function ApplicationsTable({ user, applications, title = 'Applications', 
                     onClick={() => navigate(`/applications/${app.id}`)}
                     className="group cursor-pointer border-t border-rule transition-colors hover:bg-raised"
                   >
-                    <td className="py-3 pl-5">
-                      <p className="max-w-[420px] truncate font-medium">{app.company.businessName}</p>
-                      <p className="mt-0.5 text-xs text-muted">
+                    <td className="w-full max-w-0 py-3 pl-5">
+                      <p className="truncate font-medium">{app.company.businessName}</p>
+                      <p className="mt-0.5 truncate text-xs text-muted">
                         <span className="font-mono">{app.id}</span> · {app.division}
                       </p>
                     </td>
-                    <td className="px-3 py-3 text-right">
+                    <td className="whitespace-nowrap px-3 py-3 text-right">
                       <Money amount={app.amountRequested} />
                     </td>
                     <td className="px-3 py-3">
                       <span className="flex items-center gap-2">
                         <StatusPill status={app.status} waitingOnMe={mine} />
-                        {isOverdue(app) && <span className="text-xs font-medium text-negative">Overdue</span>}
+                        {isOverdue(app) && <span className="whitespace-nowrap text-xs font-medium text-negative">Overdue</span>}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-right text-muted">{formatDate(app.submittedAt)}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-right text-muted">{formatDate(app.submittedAt)}</td>
                     <td className="py-3 pr-5 text-right" onClick={(event) => event.stopPropagation()}>
                       <ButtonLink to={`/applications/${app.id}`} variant={mine ? 'primary' : 'outline'} size="sm" className="w-[76px]">
                         {mine ? 'Review' : 'View'}
@@ -171,7 +174,7 @@ export function ApplicationsTable({ user, applications, title = 'Applications', 
 
       {/* Phone: two-line rows */}
       <ul className="md:hidden">
-        {rows.map((app) => {
+        {visibleRows.map((app) => {
           const mine = isWaitingOn(app, user)
           return (
             <li key={app.id} className="border-t border-rule">
@@ -199,6 +202,17 @@ export function ApplicationsTable({ user, applications, title = 'Applications', 
           )
         })}
       </ul>
+
+      {limit !== undefined && rows.length > limit && (
+        <div className="border-t border-rule px-5 pb-2 pt-3">
+          <Link
+            to="/applications"
+            className="inline-flex min-h-8 items-center gap-1.5 text-[13px] font-medium text-ink underline-offset-4 hover:underline"
+          >
+            View all {rows.length} applications <ArrowRight className="size-3.5" strokeWidth={1.75} />
+          </Link>
+        </div>
+      )}
 
       {rows.length === 0 && (
         <p className="mx-5 mb-3 mt-1 rounded-card border border-dashed border-control px-4 py-3 text-[13px] text-muted">

@@ -10,7 +10,7 @@ const REQUESTED = '#b4b4b2'
 const GRID = '#efefed'
 const BASELINE = '#d4d4d2'
 
-const HEIGHT = 220
+const MIN_HEIGHT = 220
 const PAD = { top: 12, right: 4, bottom: 28, left: 44 }
 const MAX_BAR = 24
 const PAIR_GAP = 2
@@ -47,10 +47,13 @@ export function MonthlyCreditLegend() {
 interface MonthlyCreditChartProps {
   applications: CreditApplication[]
   months?: number
+  /** Grow to the height of the card it sits in (minimum 220px). */
+  fill?: boolean
 }
 
-export function MonthlyCreditChart({ applications, months = 6 }: MonthlyCreditChartProps) {
-  const [containerRef, width] = useMeasuredWidth<HTMLDivElement>()
+export function MonthlyCreditChart({ applications, months = 6, fill = false }: MonthlyCreditChartProps) {
+  const [containerRef, width, measuredHeight] = useMeasuredWidth<HTMLDivElement>()
+  const chartHeight = fill ? Math.max(MIN_HEIGHT, measuredHeight) : MIN_HEIGHT
   const reduceMotion = useReducedMotion()
   const [active, setActive] = useState<number | null>(null)
 
@@ -58,7 +61,7 @@ export function MonthlyCreditChart({ applications, months = 6 }: MonthlyCreditCh
   const ticks = useMemo(() => niceTicks(Math.max(...points.map((p) => Math.max(p.requested, p.approved)))), [points])
 
   const plotWidth = Math.max(width - PAD.left - PAD.right, 120)
-  const plotHeight = HEIGHT - PAD.top - PAD.bottom
+  const plotHeight = chartHeight - PAD.top - PAD.bottom
   const top = ticks[ticks.length - 1]
   const band = plotWidth / points.length
   const barWidth = Math.max(4, Math.min(MAX_BAR, (band * 0.6 - PAIR_GAP) / 2))
@@ -66,8 +69,14 @@ export function MonthlyCreditChart({ applications, months = 6 }: MonthlyCreditCh
   const activePoint = active === null ? null : points[active]
 
   return (
-    <div ref={containerRef} className="relative w-full">
-      <svg width={width} height={HEIGHT} role="group" aria-label="Credit requested and approved by month" className="block overflow-visible">
+    <div ref={containerRef} className={`relative w-full ${fill ? 'min-h-[220px] flex-1' : ''}`}>
+      <svg
+        width={width}
+        height={chartHeight}
+        role="group"
+        aria-label="Credit requested and approved by month"
+        className={`block overflow-visible ${fill ? 'absolute inset-x-0 top-0' : ''}`}
+      >
         {ticks.map((tick) => (
           <g key={tick}>
             <line x1={PAD.left} x2={PAD.left + plotWidth} y1={y(tick)} y2={y(tick)} stroke={tick === 0 ? BASELINE : GRID} strokeWidth={1} />
@@ -115,7 +124,7 @@ export function MonthlyCreditChart({ applications, months = 6 }: MonthlyCreditCh
                   transition={{ type: 'spring', bounce: 0, duration: 0.5, delay: index * 0.03 + 0.03 }}
                 />
               )}
-              <text x={center} y={HEIGHT - 8} textAnchor="middle" className={`text-[11px] ${active === index ? 'fill-ink' : 'fill-muted'}`}>
+              <text x={center} y={chartHeight - 8} textAnchor="middle" className={`text-[11px] ${active === index ? 'fill-ink' : 'fill-muted'}`}>
                 {point.label}
               </text>
             </g>

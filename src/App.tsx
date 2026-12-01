@@ -8,6 +8,7 @@ import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { NewApplicationPage } from '@/features/new-application/NewApplicationPage'
 import { NotFoundPage } from '@/components/layout/NotFoundPage'
 import { LoginPage } from '@/features/auth/LoginPage'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 
 // Hash routing keeps deep links working on any static host without server rewrites.
 const router = createHashRouter([
@@ -25,11 +26,13 @@ const router = createHashRouter([
 ])
 
 export default function App() {
+  // On phones, bottom toasts would cover sheet actions, so they drop in from the top.
+  const isPhone = useMediaQuery('(max-width: 639px)')
   return (
     <MotionConfig reducedMotion="user">
       <RouterProvider router={router} />
       <Toaster
-        position="bottom-right"
+        position={isPhone ? 'top-center' : 'bottom-right'}
         closeButton
         toastOptions={{
           style: { fontFamily: 'var(--font-sans)', borderRadius: '8px', borderColor: '#e6e6e4' },

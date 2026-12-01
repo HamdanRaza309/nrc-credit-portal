@@ -7,7 +7,7 @@ import { BrandMark } from '@/components/layout/BrandMark'
 import { PersonAvatar } from '@/components/layout/PersonAvatar'
 import { Button, FieldShell, TextField } from '@/components/ui'
 import { DEMO_PASSWORD, USERS } from '@/data/users'
-import { LEVELS, ROLE_ORDER, scopeLabel } from '@/lib/workflow'
+import { LEVELS, ROLE_ORDER } from '@/lib/workflow'
 import { useCreditStore, useCurrentUser } from '@/store/useCreditStore'
 
 const GROUPS = ROLE_ORDER.map((role) => ({
@@ -53,7 +53,7 @@ export function LoginPage() {
 
   return (
     <div className="min-h-svh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="flex flex-col px-5 py-8 sm:px-10 lg:min-h-svh lg:px-16 lg:py-12">
+      <div className="mx-auto flex w-full max-w-[41rem] flex-col px-5 py-8 sm:px-10 lg:mx-0 lg:min-h-svh lg:max-w-none lg:px-16 lg:py-12">
         <div className="flex items-center gap-3">
           <BrandMark className="size-9" />
           <div className="leading-tight">
@@ -124,9 +124,11 @@ export function LoginPage() {
       <aside className="border-t border-line bg-surface px-5 py-8 sm:px-10 lg:border-l lg:border-t-0 lg:px-12 lg:py-12">
         <div className="mx-auto max-w-xl">
           <h2 className="text-base font-semibold">Demo accounts</h2>
-          <p className="mt-1 flex items-center gap-2 text-[13px] text-muted">
-            <KeyRound className="size-4 flex-none" strokeWidth={1.6} />
-            Every account uses the password <span className="rounded-[4px] bg-raised px-1.5 py-0.5 font-mono text-ink">{DEMO_PASSWORD}</span>. Pick one to fill the form.
+          <p className="mt-1 flex items-start gap-2 text-[13px] leading-6 text-muted">
+            <KeyRound className="mt-1 size-4 flex-none" strokeWidth={1.6} />
+            <span>
+              Every account uses the password <span className="rounded-[4px] bg-raised px-1.5 py-0.5 font-mono text-ink">{DEMO_PASSWORD}</span>. Pick one to fill the form.
+            </span>
           </p>
           <div className="mt-6 flex flex-col gap-6">
             {GROUPS.map((group) => (
@@ -138,13 +140,13 @@ export function LoginPage() {
                       <button
                         type="button"
                         onClick={() => fillAccount(user.id)}
-                        className={`flex w-full items-center gap-3 rounded-card border px-3 py-2.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] ${username === user.id ? 'border-ink bg-raised' : 'border-line hover:border-control hover:bg-raised'}`}
+                        className={`flex h-full w-full items-center gap-3 rounded-card border px-3 py-2.5 text-left transition-[background-color,border-color,transform] duration-150 active:scale-[0.99] ${username === user.id ? 'border-ink bg-raised' : 'border-line hover:border-control hover:bg-raised'}`}
                       >
                         <PersonAvatar name={user.name} id={user.id} />
                         <span className="min-w-0 flex-1 leading-tight">
                           <span className="block truncate text-[13px] font-medium">{user.name}</span>
-                          <span className="block truncate text-xs text-muted">{user.title}</span>
-                          <span className="mt-0.5 block truncate text-[11px] text-muted">{scopeLabel(user)}</span>
+                          <span className="block text-xs leading-4 text-muted">{user.title}</span>
+                          <span className="mt-0.5 block text-[11px] leading-4 text-muted">{user.divisions === 'all' ? 'All divisions' : user.divisions.join(', ')}</span>
                         </span>
                       </button>
                     </li>

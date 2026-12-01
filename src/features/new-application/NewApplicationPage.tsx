@@ -231,9 +231,9 @@ function ApplicationWizard({ staffName }: { staffName: string }) {
         )}
       </AnimatePresence>
 
-      <div ref={wizardRef} className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+      <div ref={wizardRef} className="grid gap-6 xl:grid-cols-[220px_minmax(0,1fr)] xl:gap-8">
         {/* Desktop step list */}
-        <nav aria-label="Form steps" className="hidden self-start lg:sticky lg:top-6 lg:block">
+        <nav aria-label="Form steps" className="hidden self-start xl:sticky xl:top-6 xl:block">
           <ol className="flex flex-col gap-0.5">
             {STEPS.map((item, index) => {
               const current = index === step
@@ -265,7 +265,7 @@ function ApplicationWizard({ staffName }: { staffName: string }) {
 
         <div className="min-w-0">
           {/* Phone and tablet progress */}
-          <div className="mb-4 lg:hidden">
+          <div className="mb-4 xl:hidden">
             <p className="text-[13px]">
               <span className="num text-muted">
                 Step {step + 1} of {STEPS.length} ·{' '}

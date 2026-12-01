@@ -37,7 +37,7 @@ export function ApplicationDetailPage() {
     <>
       <PageHeader
         before={
-          <Link to="/applications" className="no-print mb-3 inline-flex items-center gap-1 text-[13px] text-muted transition-colors hover:text-ink">
+          <Link to="/applications" className="no-print mb-1 inline-flex min-h-10 max-w-full items-center gap-1 text-[13px] text-muted transition-colors hover:text-ink sm:mb-3 sm:min-h-0">
             <ChevronLeft className="size-4" strokeWidth={1.75} />
             Credit applications
             <span className="mx-1 text-control">/</span>

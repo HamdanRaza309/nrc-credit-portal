@@ -108,7 +108,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <PersonAvatar name={user.name} id={user.id} />
           <div className="min-w-0 leading-tight">
             <p className="truncate text-[13px] font-medium">{user.name}</p>
-            <p className="truncate text-xs text-muted">{LEVELS[user.role].levelName} · {user.title}</p>
+            <p className="truncate text-xs text-muted" title={`${LEVELS[user.role].levelName} · ${user.title}`}>{user.title}</p>
           </div>
         </div>
       </div>

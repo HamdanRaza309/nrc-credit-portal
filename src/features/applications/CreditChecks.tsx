@@ -86,7 +86,7 @@ export function CreditChecks({ application }: { application: CreditApplication }
       description={flagged ? `${flagged} of ${checks.length} need a closer look` : `All ${checks.length} checks passed`}
       className="print-break"
     >
-      <ul className="flex flex-col gap-3">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
         {checks.map((check) => {
           const { icon: Icon, className, label } = ICON[check.level]
           return (

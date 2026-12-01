@@ -111,8 +111,10 @@ export function DashboardPage() {
             title={isSales ? 'Your credit requests by month' : 'Credit requested and approved by month'}
             description={`Dhs ${formatDhs(monthly.requested)} requested and Dhs ${formatDhs(monthly.approved)} approved, ${monthly.firstMonth} to ${monthly.lastMonth}`}
             action={<MonthlyCreditLegend />}
+            className="flex flex-col"
+            bodyClassName="flex flex-1 flex-col p-5"
           >
-            <MonthlyCreditChart applications={applications} />
+            <MonthlyCreditChart applications={applications} fill />
           </Panel>
           {isSales ? (
             <Panel title="How your applications ended" description="Every application you have submitted">
@@ -126,7 +128,7 @@ export function DashboardPage() {
         </div>
 
         {!isSales && (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid gap-3 xl:grid-cols-2">
             <Panel title="Credit requested by division" description={user.divisions === 'all' ? 'All applications, largest first' : 'Your divisions'}>
               <DivisionBreakdown applications={applications} highlightDivisions={user.divisions === 'all' ? undefined : user.divisions} />
             </Panel>
@@ -139,6 +141,7 @@ export function DashboardPage() {
         <ApplicationsTable
           user={user}
           applications={applications}
+          limit={8}
           title={isSales ? 'Your applications' : 'Applications in your scope'}
           description={`${scopeLabel(user)} · form QMS-NRC/CCFAF-F06`}
         />

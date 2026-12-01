@@ -30,9 +30,9 @@ export function BarList({ rows, max, thickness = 8 }: BarListProps) {
         const share = scaleMax > 0 && row.value ? (row.value / scaleMax) * 100 : 0
         return (
           <li key={row.key} tabIndex={0} aria-label={row.ariaLabel} className="group rounded-control outline-offset-4">
-            <div className="flex items-baseline justify-between gap-4 text-[13px]">
-              <span className="min-w-0 truncate text-ink">{row.label}</span>
-              <span className="num flex flex-none items-baseline gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-[13px]">
+              <span className="min-w-0 max-w-full shrink-0 truncate text-ink">{row.label}</span>
+              <span className="num ml-auto flex flex-none items-baseline gap-2">
                 {row.meta && <span className="text-xs text-muted">{row.meta}</span>}
                 <span className="text-ink">{row.valueLabel}</span>
               </span>

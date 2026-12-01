@@ -69,7 +69,7 @@ export function PipelineCard({ role, data }: { role: UserRole; data: ReturnType<
                   <span className="ml-1 text-xs font-normal text-muted">{stage.applications.length === 1 ? 'application' : 'applications'}</span>
                 </p>
                 <Money amount={stage.amount} className="mt-0.5 block text-[13px]" />
-                <p className="num mt-1 truncate text-xs text-muted">
+                <p className="num mt-1 text-xs text-muted">
                   {stage.key === 'approved'
                     ? `Dhs ${formatDhs(approvedLimits)} granted`
                     : oldest
@@ -77,7 +77,7 @@ export function PipelineCard({ role, data }: { role: UserRole; data: ReturnType<
                       : 'Clear'}
                 </p>
                 {stage.applications.length > 0 && (
-                  <ul className="mt-2.5 flex flex-col gap-1">
+                  <ul className="mt-2.5 hidden flex-col gap-1 sm:flex">
                     {stage.applications.slice(0, 2).map((app) => (
                       <li key={app.id} className="min-w-0">
                         <Link to={`/applications/${app.id}`} className="block truncate text-xs text-ink underline-offset-2 hover:underline">

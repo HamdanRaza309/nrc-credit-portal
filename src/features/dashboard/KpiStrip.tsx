@@ -43,7 +43,7 @@ export function KpiStrip({ role, data }: KpiStripProps) {
           <p className={`num text-[28px] font-medium leading-9 tracking-[-0.01em] ${kpi.highlight ? 'text-hue' : kpi.value === 0 ? 'text-muted' : 'text-ink'}`}>
             {kpi.value}
           </p>
-          <p className="num text-xs text-muted lg:truncate">{kpi.note}</p>
+          <p className="num text-xs text-muted">{kpi.note}</p>
         </div>
       ))}
     </section>

@@ -88,7 +88,7 @@ export function isWaitingOn(application: CreditApplication, user: UserAccount): 
 
 export function scopeLabel(user: UserAccount): string {
   if (user.role === 'sales') return 'Your submissions'
-  return user.divisions === 'all' ? 'All divisions' : user.divisions.join(' and ')
+  return user.divisions === 'all' ? 'All divisions' : user.divisions.join(', ')
 }
 
 export function isInReview(status: ApplicationStatus): boolean {

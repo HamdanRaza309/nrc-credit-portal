@@ -4,7 +4,7 @@ This is the first module of the National Readymix operations portal. It turns th
 Facility** (form QMS-NRC/CCFAF-F06) into an online form with the full management approval chain:
 Sales, then Divisional Manager / Credit Controller, then General Manager / Group CFO, then CEO / Chairman / Vice Chairman.
 
-Live link: _added after deployment_
+Live link: **https://nrc-credit-portal.vercel.app**
 
 ## How to sign in
 

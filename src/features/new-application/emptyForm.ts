@@ -18,8 +18,10 @@ export const newSignatory = (): Signatory => ({ id: createId(), name: '', positi
 
 export const newAffiliate = (): Affiliate => ({ id: createId(), name: '', businessType: '', poBox: '', tel: '', fax: '' })
 
-export function createEmptyForm(staffName = ''): CreditApplicationForm {
+export function createEmptyForm(ownerId: string): CreditApplicationForm {
   return {
+    ownerId,
+    formKey: createId(),
     applicationDate: todayIso(),
     amountRequested: 0,
     division: '',
@@ -48,18 +50,13 @@ export function createEmptyForm(staffName = ''): CreditApplicationForm {
     undertaking: {
       paymentTerms: '',
       agreed: false,
+      seal: '',
       signerName: '',
       signerTitle: '',
       signerCompany: '',
       signature: '',
     },
     documents: {},
-    sales: {
-      comments: '',
-      staffName,
-      signature: '',
-      date: todayIso(),
-    },
   }
 }
 

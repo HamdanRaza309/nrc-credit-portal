@@ -1,39 +1,19 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react'
 import { ArrowLeft, ArrowLeftRight, ArrowRight, Check, History, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button, Panel } from '@/components/ui'
 import { ApplicationSummary } from '@/features/applications/ApplicationSummary'
-import { formatDateTime } from '@/lib/format'
 import { SPRING_UI } from '@/lib/motion'
+import { sampleForm } from '@/data/seed'
 import { USERS } from '@/data/users'
 import { useCreditStore, useDraft, useSignedInUser } from '@/store/useCreditStore'
-import type { CreditApplicationForm } from '@/types/credit'
+import type { CreditApplication, CreditApplicationForm } from '@/types/credit'
 import { createEmptyForm, withoutBlankRows } from './emptyForm'
-import { CompanyStep, PeopleStep, ReferencesStep, RequestStep, SalesStep, TermsStep, type StepProps } from './steps'
+import { CompanyStep, PeopleStep, ReferencesStep, RequestStep, TermsStep, type StepProps } from './steps'
 import { STEPS, firstInvalidStep, validateStep, type StepKey } from './validation'
-
-const DRAFT_TIME_KEY = 'nrc-credit-portal-draft-saved-at'
-const AUTOSAVE_DELAY_MS = 400
-
-function readDraftTime(): string | null {
-  try {
-    return localStorage.getItem(DRAFT_TIME_KEY)
-  } catch {
-    return null
-  }
-}
-
-function writeDraftTime(value: string | null) {
-  try {
-    if (value) localStorage.setItem(DRAFT_TIME_KEY, value)
-    else localStorage.removeItem(DRAFT_TIME_KEY)
-  } catch {
-    // Storage can be blocked; the draft itself still lives in the store.
-  }
-}
 
 const STEP_VIEWS: Record<Exclude<StepKey, 'review'>, ComponentType<StepProps>> = {
   request: RequestStep,
@@ -41,28 +21,32 @@ const STEP_VIEWS: Record<Exclude<StepKey, 'review'>, ComponentType<StepProps>> =
   people: PeopleStep,
   references: ReferencesStep,
   terms: TermsStep,
-  sales: SalesStep,
 }
 
 export function NewApplicationPage() {
   const user = useSignedInUser()
-  return user.role === 'sales' ? <ApplicationWizard staffName={user.name} /> : <SalesOnlyNotice />
+  const [params] = useSearchParams()
+  const draftId = params.get('draft')
+  const savedDraft = useDraft(draftId)
+  if (user.role !== 'customer') return <CustomerOnlyNotice />
+  if (draftId && !savedDraft) return <Navigate to={'/applications/' + encodeURIComponent(draftId)} replace />
+  return <ApplicationWizard key={user.id + (draftId ?? '')} ownerId={user.id} savedDraft={savedDraft} />
 }
 
-function SalesOnlyNotice() {
+function CustomerOnlyNotice() {
   const user = useSignedInUser()
   const switchUser = useCreditStore((state) => state.switchUser)
-  const salesStaff = USERS.filter((item) => item.role === 'sales')
+  const customers = USERS.filter((item) => item.role === 'customer')
 
   return (
     <>
-      <PageHeader title="New credit application" subline="Credit applications are started by the dealing sales staff." />
+      <PageHeader title="New credit application" subline="Credit applications are started by customers." />
       <Panel
-        title="Only sales staff can start an application"
-        description={`You are signed in as ${user.name}, ${user.title}. Approvers review applications once sales has submitted them.`}
+        title="Only customers can start an application"
+        description={`You are signed in as ${user.name}, ${user.title}. Approvers review applications after submission.`}
       >
         <ul className="flex flex-col gap-2">
-          {salesStaff.map((item) => (
+          {customers.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-raised px-4 py-3">
               <span className="min-w-0 leading-tight">
                 <span className="block text-[13px] font-medium">{item.name}</span>
@@ -87,27 +71,33 @@ function SalesOnlyNotice() {
   )
 }
 
-function ApplicationWizard({ staffName }: { staffName: string }) {
+function ApplicationWizard({ ownerId, savedDraft }: { ownerId: string; savedDraft?: CreditApplication }) {
   const navigate = useNavigate()
   const reduceMotion = useReducedMotion()
-  const savedDraft = useDraft()
   const saveDraft = useCreditStore((state) => state.saveDraft)
-  const clearDraft = useCreditStore((state) => state.clearDraft)
   const submitApplication = useCreditStore((state) => state.submitApplication)
 
-  const [form, setFormState] = useState<CreditApplicationForm>(() => savedDraft ?? createEmptyForm(staffName))
-  const [restoredAt, setRestoredAt] = useState<string | null>(() => (savedDraft ? (readDraftTime() ?? '') : null))
+  const revisionId = savedDraft?.status === 'returned_applicant' ? savedDraft.id : null
+  const version = savedDraft?.history.length ?? 0
+  const saveRevision = useCreditStore(state => state.saveRevision)
+  const saveProgress = useCallback((value: CreditApplicationForm) => {
+    if (revisionId) return saveRevision(revisionId, value, version)
+    saveDraft(value)
+    return true
+  }, [revisionId, version, saveRevision, saveDraft])
+  const [form, setFormState] = useState<CreditApplicationForm>(() => savedDraft?.revisionDraft ?? savedDraft ?? createEmptyForm(ownerId))
+  const [restored, setRestored] = useState(Boolean(savedDraft))
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState(1)
   const [maxVisited, setMaxVisited] = useState(() => {
     if (!savedDraft) return 0
-    const invalid = firstInvalidStep(savedDraft)
+    const invalid = firstInvalidStep(savedDraft.revisionDraft ?? savedDraft)
     return invalid === -1 ? STEPS.length - 1 : invalid
   })
   const [showErrors, setShowErrors] = useState(false)
   const [savedAt, setSavedAt] = useState<string | null>(null)
 
-  const dirty = useRef(false)
+
   const submitted = useRef(false)
   const wizardRef = useRef<HTMLDivElement>(null)
 
@@ -115,21 +105,14 @@ function ApplicationWizard({ staffName }: { staffName: string }) {
   const errors = showErrors ? validateStep(currentStep.key, form) : {}
 
   const setForm = useCallback((update: (current: CreditApplicationForm) => CreditApplicationForm) => {
-    dirty.current = true
+    setSavedAt(new Date().toISOString())
     setFormState(update)
   }, [])
 
   useEffect(() => {
-    if (!dirty.current) return
-    const timer = window.setTimeout(() => {
-      if (submitted.current) return
-      const stamp = new Date().toISOString()
-      saveDraft(form)
-      writeDraftTime(stamp)
-      setSavedAt(stamp)
-    }, AUTOSAVE_DELAY_MS)
-    return () => window.clearTimeout(timer)
-  }, [form, saveDraft])
+    if (!savedAt || submitted.current) return
+    saveProgress(form)
+  }, [form, savedAt, saveProgress])
 
   const focusFirstError = (delay = 0) => {
     window.setTimeout(() => {
@@ -172,20 +155,18 @@ function ApplicationWizard({ staffName }: { staffName: string }) {
       focusFirstError(400)
       return
     }
+    const id = revisionId ? (saveRevision(revisionId, form, version, true) && revisionId) : submitApplication(withoutBlankRows(form))
+    if (!id) return toast.error("Unable to submit this draft. Reopen the application and try again.")
     submitted.current = true
-    const id = submitApplication(withoutBlankRows(form))
-    if (!id) return
-    writeDraftTime(null)
-    toast.success('Application submitted', { description: `${id} is now with the Credit Controller.` })
+    toast.success(revisionId ? 'Resubmitted to your assigned salesperson' : 'Application submitted')
     navigate(`/applications/${id}`)
   }
 
   const startOver = () => {
-    clearDraft()
-    writeDraftTime(null)
-    dirty.current = false
-    setFormState(createEmptyForm(staffName))
-    setRestoredAt(null)
+    const blank = { ...createEmptyForm(ownerId), formKey: form.formKey }
+    saveDraft(blank)
+    setFormState(blank)
+    setRestored(false)
     setSavedAt(null)
     setDirection(-1)
     setStep(0)
@@ -205,12 +186,16 @@ function ApplicationWizard({ staffName }: { staffName: string }) {
   return (
     <>
       <PageHeader
-        title="New credit application"
+        title={revisionId ? "Revise application " + revisionId : "New credit application"}
         subline="Fill in the customer's details from form QMS-NRC/CCFAF-F06. Your progress is saved on this device as you type."
       />
 
+      {step === 0 && !form.company.businessName && <Button variant="outline" className="mb-4" onClick={() => setForm(current => ({
+        ...sampleForm(ownerId), formKey: current.formKey, division: current.division || 'National Readymix',
+      }))}>Fill with dummy data</Button>}
       <AnimatePresence initial={false}>
-        {restoredAt !== null && (
+        {revisionId && <Panel title="Requested corrections">{savedDraft?.history.at(-1)?.reason}</Panel>}
+        {restored && !revisionId && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
@@ -221,7 +206,7 @@ function ApplicationWizard({ staffName }: { staffName: string }) {
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3 text-[13px]">
               <span className="flex items-center gap-2 text-muted">
                 <History className="size-4 flex-none" strokeWidth={1.6} />
-                {restoredAt ? `Draft restored from ${formatDateTime(restoredAt)}.` : 'We restored the application you started earlier.'}
+                Your saved draft is ready to continue.
               </span>
               <button type="button" onClick={startOver} className="font-medium text-ink underline-offset-4 hover:underline">
                 Start over
@@ -286,7 +271,7 @@ function ApplicationWizard({ staffName }: { staffName: string }) {
                 </header>
                 <div className="px-5 py-6 sm:px-6">
                   {StepView ? (
-                    <StepView form={form} setForm={setForm} errors={errors} />
+                    <StepView divisionLocked={Boolean(revisionId)} form={form} setForm={setForm} errors={errors} />
                   ) : (
                     <div className="flex flex-col gap-4">
                       <p className="text-[13px] text-muted">This is how the approvers will see the application. Use Back, or the steps list, to change anything.</p>
@@ -302,6 +287,7 @@ function ApplicationWizard({ staffName }: { staffName: string }) {
             <Button variant="outline" onClick={() => goTo(step - 1)} disabled={step === 0} icon={<ArrowLeft className="size-4" strokeWidth={1.75} />}>
               Back
             </Button>
+            <Button variant="outline" onClick={() => { if (saveProgress(form)) navigate("/applications") }}>Save draft</Button>
             <span className="hidden items-center gap-1.5 text-xs text-muted sm:flex" aria-live="polite">
               {savedAt ? (
                 <>
@@ -314,7 +300,7 @@ function ApplicationWizard({ staffName }: { staffName: string }) {
             </span>
             {isLast ? (
               <Button variant="primary" onClick={handleSubmit} icon={<Send className="size-4" strokeWidth={1.75} />}>
-                Submit application
+                {revisionId ? "Resubmit to Sales" : "Submit application"}
               </Button>
             ) : (
               <Button variant="primary" onClick={() => goTo(step + 1)}>

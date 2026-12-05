@@ -1,12 +1,13 @@
 import { useRef, type ChangeEvent } from 'react'
 import { Check, CircleAlert, FileText, Paperclip, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button, SignaturePad, TextField } from '@/components/ui'
 import { DOCUMENTS, UNDERTAKING_CLAUSES, UNDERTAKING_INTRO } from '@/lib/workflow'
 import type { DocumentKey } from '@/types/credit'
 import { StepSection } from './StepSection'
 import { fieldSetters, type StepProps } from './stepProps'
 
-const ACCEPTED_FILES = '.pdf,.jpg,.jpeg,.png'
+const ACCEPTED_FILES = '.pdf,.jpg,.jpeg,.png,.txt'
 
 export function TermsStep({ form, setForm, errors }: StepProps) {
   const { undertaking } = form
@@ -25,11 +26,19 @@ export function TermsStep({ form, setForm, errors }: StepProps) {
     const key = pendingDocument.current
     event.target.value = ''
     if (!file || !key) return
-    // Demo only: keep the name and size, the file itself is not stored.
-    setForm((current) => ({
-      ...current,
-      documents: { ...current.documents, [key]: { fileName: file.name, sizeKb: Math.max(1, Math.round(file.size / 1024)) } },
-    }))
+    if (!/\.(pdf|jpe?g|png|txt)$/i.test(file.name) || !file.size || file.size > 32 * 1024) {
+      toast.error('Choose a non-empty dummy PDF, image or text file up to 32 KB.')
+      return
+    }
+    const reader = new FileReader()
+    reader.onerror = () => toast.error('This file could not be read.')
+    reader.onload = () => {
+      setForm((current) => ({
+        ...current,
+        documents: { ...current.documents, [key]: { contentUrl: String(reader.result), fileName: file.name, sizeKb: Math.max(1, Math.round(file.size / 1024)) } },
+      }))
+    }
+    reader.readAsDataURL(file)
   }
 
   const removeFile = (key: DocumentKey) =>
@@ -92,12 +101,13 @@ export function TermsStep({ form, setForm, errors }: StepProps) {
             placeholder="Person signing"
             required
           />
-          <TextField label="Title" value={undertaking.signerTitle} onValueChange={(value) => set('signerTitle', value)} placeholder="Managing Director" />
-          <TextField label="Company" value={undertaking.signerCompany} onValueChange={(value) => set('signerCompany', value)} />
+          <TextField label="Title" required error={errors['undertaking.signerTitle']} value={undertaking.signerTitle} onValueChange={(value) => set('signerTitle', value)} placeholder="Managing Director" />
+          <TextField label="Company seal (simulated)" required value={undertaking.seal} error={errors['undertaking.seal']} onValueChange={(value) => set('seal', value)} />
+          <TextField label="Company" required error={errors['undertaking.signerCompany']} value={undertaking.signerCompany} onValueChange={(value) => set('signerCompany', value)} />
         </div>
         <div tabIndex={-1} data-invalid={errors['undertaking.signature'] ? 'true' : undefined} className="outline-none">
           <SignaturePad
-            label="Signature and seal"
+            label="Applicant signature (simulated)"
             value={undertaking.signature}
             onChange={(value) => set('signature', value)}
             error={errors['undertaking.signature']}
@@ -107,7 +117,7 @@ export function TermsStep({ form, setForm, errors }: StepProps) {
 
       <StepSection
         title="Documents included"
-        description="Attach a scan or photo of each document. You can still submit if some are missing."
+        description="Use dummy files only, up to 32 KB each. All seven are required for submission."
         item={`${attachedCount} of ${DOCUMENTS.length} attached`}
       >
         <input ref={fileInputRef} type="file" accept={ACCEPTED_FILES} onChange={handleFile} className="hidden" tabIndex={-1} aria-hidden />
@@ -127,6 +137,7 @@ export function TermsStep({ form, setForm, errors }: StepProps) {
                     <FileText className="size-3.5 flex-none text-muted" strokeWidth={1.75} />
                     <span className="truncate">{file.fileName}</span>
                     <span className="num flex-none text-xs text-muted">{file.sizeKb} KB</span>
+                    <Button variant="outline" size="sm" onClick={() => pickFile(doc.key)}>Replace</Button>
                     <button
                       type="button"
                       onClick={() => removeFile(doc.key)}
@@ -148,7 +159,7 @@ export function TermsStep({ form, setForm, errors }: StepProps) {
         {attachedCount < DOCUMENTS.length && (
           <p className="flex items-start gap-2 rounded-card border border-[#fde68a] bg-pill-warning-bg px-4 py-3 text-[13px] leading-5 text-pill-warning-ink">
             <CircleAlert className="mt-0.5 size-4 flex-none" strokeWidth={1.75} />
-            {DOCUMENTS.length - attachedCount} {DOCUMENTS.length - attachedCount === 1 ? 'document is' : 'documents are'} still missing. The approvers will see them marked as missing.
+            {DOCUMENTS.length - attachedCount} {DOCUMENTS.length - attachedCount === 1 ? 'document is' : 'documents are'} still missing. Attach these before submission.
           </p>
         )}
       </StepSection>

@@ -7,7 +7,7 @@ import { outcomeBreakdown, type OutcomeKey } from './chartData'
 const COLOR: Record<OutcomeKey, string> = {
   approved: '#1d5fbf',
   inReview: '#b4b4b2',
-  rejected: '#c4242a',
+  returned: '#c4242a',
 }
 
 const SIZE = 120
@@ -16,9 +16,9 @@ const RADIUS = (SIZE - STROKE) / 2
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 const SEAM = 2
 
-export function OutcomeRing({ applications }: { applications: CreditApplication[] }) {
+export function OutcomeRing({ applications, customer = false }: { applications: CreditApplication[]; customer?: boolean }) {
   const reduceMotion = useReducedMotion()
-  const slices = useMemo(() => outcomeBreakdown(applications), [applications])
+  const slices = useMemo(() => outcomeBreakdown(applications, customer), [applications, customer])
   const total = slices.reduce((sum, slice) => sum + slice.count, 0)
   const visible = slices.filter((slice) => slice.count > 0)
 

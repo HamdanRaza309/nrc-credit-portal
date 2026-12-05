@@ -7,7 +7,7 @@ import type { StepProps } from './stepProps'
 export function ReferencesStep({ form, setForm, errors }: StepProps) {
   return (
     <div className="flex flex-col gap-6">
-      <StepSection title="Trade references" item="Item 10" description="Other suppliers who already give this customer credit. Optional, but it helps the approvers.">
+      <StepSection title="Trade references" item="Item 10" description="Other suppliers who already give this customer credit. Optional. The paper label “Period of” is provisionally interpreted as credit period.">
         <DynamicRows
           name="tradeReferences"
           rows={form.tradeReferences}
@@ -39,7 +39,7 @@ export function ReferencesStep({ form, setForm, errors }: StepProps) {
             { key: 'chequeOrLpo', label: 'Cheque / LPO', placeholder: 'Cheque & LPO' },
           ]}
           footer={(row, patch) => (
-            <SignaturePad label="Specimen signature" value={row.specimen} onChange={(specimen) => patch({ specimen })} compact />
+            <SignaturePad label="Specimen signature (simulated)" error={errors[`signatories.${row.id}.specimen`]} value={row.specimen} onChange={(specimen) => patch({ specimen })} compact />
           )}
         />
       </StepSection>

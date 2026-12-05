@@ -1,5 +1,5 @@
-import { STATUS_LABEL } from '@/lib/workflow'
-import type { CreditApplication } from '@/types/credit'
+import { visibleStatus } from '@/lib/workflow'
+import type { CreditApplication, UserRole } from '@/types/credit'
 
 const HEADERS = [
   'Application ID',
@@ -13,7 +13,6 @@ const HEADERS = [
   'Final limit (Dhs)',
   'Credit period',
   'Mode of payment',
-  'Last decision by',
 ]
 
 function cell(value: string | number | null | undefined): string {
@@ -23,7 +22,7 @@ function cell(value: string | number | null | undefined): string {
   return `"${safe.replace(/"/g, '""')}"`
 }
 
-export function downloadApplicationsCsv(applications: CreditApplication[]) {
+export function downloadApplicationsCsv(applications: CreditApplication[], role: UserRole) {
   const rows = applications.map((app) => {
     const last = app.reviews.at(-1)
     const final = app.status === 'approved' ? last : undefined
@@ -33,16 +32,18 @@ export function downloadApplicationsCsv(applications: CreditApplication[]) {
       app.division,
       app.company.emirate,
       app.amountRequested,
-      STATUS_LABEL[app.status],
+      visibleStatus(app.status, role),
       app.submittedAt.slice(0, 10),
       app.submittedBy,
       final?.recommendedLimit ?? '',
       final?.creditPeriod ?? '',
       final?.modeOfPayment ?? '',
-      last ? `${last.reviewerName} (${last.reviewerTitle})` : '',
+      ...(role === 'customer' ? [] : [last ? last.reviewerName + ' (' + last.reviewerTitle + ')' : '']),
+
     ]
   })
-  const csv = [HEADERS, ...rows].map((row) => row.map(cell).join(',')).join('\r\n')
+  const headers = role === 'customer' ? HEADERS : [...HEADERS, 'Last decision by']
+  const csv = [headers, ...rows].map((row) => row.map(cell).join(',')).join('\r\n')
   const url = URL.createObjectURL(new Blob([`﻿${csv}`], { type: 'text/csv;charset=utf-8' }))
   const link = document.createElement('a')
   link.href = url

@@ -34,7 +34,7 @@ export function CompanyStep({ form, setForm, errors }: StepProps) {
 
       <StepSection title="Address and contact" item="Item 3">
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Street address" value={company.address} onValueChange={(value) => set('address', value)} className="sm:col-span-2" placeholder="Office, building and area" />
+          <TextField label="Street address" required error={errors['company.address']} value={company.address} onValueChange={(value) => set('address', value)} className="sm:col-span-2" placeholder="Office, building and area" />
           <TextField label="P.O. Box" value={company.poBox} onValueChange={(value) => set('poBox', value)} inputMode="numeric" />
           <SelectField
             label="Emirate"
@@ -92,7 +92,7 @@ export function CompanyStep({ form, setForm, errors }: StepProps) {
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             label="Established in (year)"
-            value={company.establishedYear}
+            required value={company.establishedYear}
             onValueChange={(value) => set('establishedYear', value.replace(/[^\d]/g, '').slice(0, 4))}
             error={errors['company.establishedYear']}
             inputMode="numeric"
@@ -101,7 +101,7 @@ export function CompanyStep({ form, setForm, errors }: StepProps) {
           <TextField
             label="Estimated annual sales"
             prefix="Dhs"
-            value={company.estimatedAnnualSales}
+            required error={errors['company.estimatedAnnualSales']} value={company.estimatedAnnualSales}
             onValueChange={(value) => {
               const digits = value.replace(/[^\d]/g, '')
               set('estimatedAnnualSales', digits ? Number(digits).toLocaleString('en-AE') : '')

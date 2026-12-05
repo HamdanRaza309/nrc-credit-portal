@@ -20,12 +20,18 @@ const account = (
   divisions,
 })
 
-// One person per level, titled exactly as on the paper form QMS-NRC/CCFAF-F06.
 export const USERS: UserAccount[] = [
-  account('fahad', 'Fahad Al Hashmi', 'Sales Staff', 'sales', 'all'),
-  account('suresh', 'Suresh Menon', 'Divisional Manager / Group Credit Controller', 'divisional', 'all'),
-  account('priya', 'Priya Nair', 'Group CFO', 'cfo', 'all'),
-  account('khalid', 'Khalid Al Suwaidi', 'G.M. - CCD and Legal / Chairman / Vice Chairman', 'chairman', 'all'),
+  account('fahad', 'Fahad Al Hashmi', 'Applicant', 'customer', 'all'),
+  account('noor', 'Noor Ali', 'Applicant', 'customer', 'all'),
+  account('suresh', 'Suresh Menon', 'National Readymix Sales', 'sales', ['National Readymix']),
+  account('maya', 'Maya Shah', 'National Readymix Sales', 'sales', ['National Readymix']),
+  account('reem', 'Reem Hamad', 'National Readymix Sales', 'sales', ['National Readymix']),
+  account('adil', 'Adil Noor', 'National Readymix Sales', 'sales', ['National Readymix']),
+  account('omar', 'Omar Zaid', 'ESI Sales', 'sales', ['ESI']),
+  account('lina', 'Lina Sami', 'ESI Sales', 'sales', ['ESI']),
+  account('priya', 'Priya Nair', 'National Readymix General Manager', 'gm', ['National Readymix']),
+  account('nadia', 'Nadia Karim', 'ESI General Manager', 'gm', ['ESI']),
+  account('khalid', 'Khalid Al Suwaidi', 'Vice Chairman', 'vice_chairman', 'all'),
 ]
 
 export const USERS_BY_ID: Record<string, UserAccount> = Object.fromEntries(USERS.map((user) => [user.id, user]))

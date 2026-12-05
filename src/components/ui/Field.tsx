@@ -55,7 +55,8 @@ export function TextField({ label, value, onValueChange, error, hint, required, 
           )}
           <input
             id={id}
-            value={value}
+            required={required}
+          value={value}
             onChange={(event) => onValueChange(event.target.value)}
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy}
@@ -83,6 +84,7 @@ export function TextAreaField({ label, value, onValueChange, error, hint, requir
         <textarea
           id={id}
           rows={rows}
+          required={required}
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
           aria-invalid={Boolean(error)}
@@ -110,6 +112,7 @@ export function SelectField({ label, value, onValueChange, options, error, requi
       {(id, describedBy) => (
         <select
           id={id}
+          required={required}
           value={value}
           onChange={(event) => onValueChange(event.target.value)}
           aria-invalid={Boolean(error)}

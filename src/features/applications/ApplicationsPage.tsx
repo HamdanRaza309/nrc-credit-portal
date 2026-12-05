@@ -17,7 +17,7 @@ export function ApplicationsPage() {
         title="Credit applications"
         subline={`Application for Credit Facility, form QMS-NRC/CCFAF-F06. ${applications.length} ${applications.length === 1 ? 'application' : 'applications'}, Dhs ${formatDhs(total)} requested in total.`}
         actions={
-          user.role === 'sales' && (
+          user.role === 'customer' && (
             <ButtonLink to="/applications/new" icon={<FilePlus2 className="size-4" strokeWidth={1.75} />}>
               New application
             </ButtonLink>

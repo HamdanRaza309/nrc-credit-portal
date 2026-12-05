@@ -11,19 +11,19 @@ import { finalLimit, type PipelineStage, type useDashboardData } from './useDash
 
 // Neutrals darken as credit moves up the chain; the viewer's own stage takes the one hue.
 const STAGE_TONE: Record<PipelineStage['key'], string> = {
-  divisional: '#b4b4b2',
-  cfo: '#8a8a88',
-  chairman: '#5c5c5a',
+  sales: '#b4b4b2',
+  gm: '#8a8a88',
+  vice_chairman: '#5c5c5a',
   approved: '#141414',
 }
 const HUE = '#1d5fbf'
 
 function isMine(stage: PipelineStage['key'], role: UserRole): boolean {
-  return role === 'sales' ? stage === 'approved' : stage === role
+  return role === 'customer' ? stage === 'approved' : stage === role
 }
 
 export function PipelineCard({ role, data }: { role: UserRole; data: ReturnType<typeof useDashboardData> }) {
-  const { pipeline, rejected, totals } = data
+  const { pipeline, returned, totals } = data
   const chainTotal = pipeline.reduce((total, stage) => total + stage.amount, 0)
 
   return (
@@ -94,9 +94,9 @@ export function PipelineCard({ role, data }: { role: UserRole; data: ReturnType<
       </ol>
 
       <p className="num mt-auto border-t border-rule pt-4 text-xs text-muted">
-        {rejected.length
-          ? `${rejected.length} rejected ${rejected.length === 1 ? 'application has' : 'applications have'} left the chain (Dhs ${formatDhs(totals.rejected)} requested).`
-          : 'No applications have been rejected.'}
+        {returned.length
+          ? `${returned.length} awaiting revision (Dhs ${formatDhs(totals.returned)} requested).`
+          : 'No revisions pending.'}
       </p>
     </Panel>
   )

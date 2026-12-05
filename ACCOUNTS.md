@@ -1,108 +1,29 @@
-# NRC Operations Portal: demo guide and accounts
+# Demo accounts and walkthrough
 
-This is the first module of the National Readymix operations portal. It turns the paper **Application for Credit
-Facility** (form QMS-NRC/CCFAF-F06) into an online form with the full management approval chain:
-Sales Staff, then Divisional Manager / Group Credit Controller, then Group CFO, then G.M. - CCD and Legal /
-Chairman / Vice Chairman.
+Choose an account on the sign-in screen to fill its details, then press **Sign in**. All accounts use the demo password `Nrc@2026`. The account menu switches roles in the same browser tab.
 
-Original project's live demo: **https://nrc-credit-portal.vercel.app**
+| Username | Person | Scope |
+| --- | --- | --- |
+| fahad | Fahad Al Hashmi | Applicant, either division, own applications |
+| noor | Noor Ali | Applicant, either division, own applications |
+| suresh | Suresh Menon | National Readymix Sales |
+| maya | Maya Shah | National Readymix Sales |
+| reem | Reem Hamad | National Readymix Sales |
+| adil | Adil Noor | National Readymix Sales |
+| omar | Omar Zaid | ESI Sales |
+| lina | Lina Sami | ESI Sales |
+| priya | Priya Nair | National Readymix General Manager |
+| nadia | Nadia Karim | ESI General Manager |
+| khalid | Khalid Al Suwaidi | Vice Chairman, both divisions |
 
-## How to sign in
+1. Sign in as Fahad and open **New application**. Resume the sample draft, or choose **Start over** and **Fill with dummy data**. Choose a division. Save an incomplete draft, refresh, and reopen it. Add or remove rows in the people and references steps.
+2. On **Terms and documents**, remove a file and try to continue. Attach or replace a dummy PDF, image or text file (up to 32 KB). The review copy includes downloadable sample documents. Submit and note the CFA reference.
+3. For National Readymix, switch to Suresh, find the reference and claim it. Switch to Maya to see the assignment restriction. Switch back to Suresh, check the verification items, enter notes and proposed terms, and forward to the GM. For ESI, use Omar instead.
+4. Switch to Priya for National Readymix or Nadia for ESI. Review the application, documents and Sales recommendation, then enter the GM's verification, notes and terms and forward to the Vice Chairman.
+5. Switch to Khalid. Approve with final terms or choose **Return for revision** with an internal reason for the divisional GM. An optional customer-facing explanation is separate.
+6. Reopen the assigned salesperson's dashboard and find the result under **Decisions on your assignments**. Switch to Fahad to see the dated tracking history, public explanation and approved terms. Noor cannot open Fahad's application.
+7. Use **Credit applications** to search by reference, filter by status or division, and page through results. Repeat with the other division to check its routing.
 
-Every demo account uses the same password: **`Nrc@2026`**
+## Try a complete revision cycle
 
-On the sign-in page you can also click any person in the **Demo accounts** list to fill in their details. Once
-inside, the account menu (top right) lets you jump straight to another person without signing out, which makes
-it easy to walk one application through the whole chain.
-
-## Accounts
-
-One person per level, with the titles exactly as printed on the form's review sheets.
-
-| Level | Name | Username | Title |
-| --- | --- | --- | --- |
-| Applicant | Fahad Al Hashmi | `fahad` | Sales Staff |
-| Level 1 | Suresh Menon | `suresh` | Divisional Manager / Group Credit Controller |
-| Level 2 | Priya Nair | `priya` | Group CFO |
-| Level 3 (final) | Khalid Al Suwaidi | `khalid` | G.M. - CCD and Legal / Chairman / Vice Chairman |
-
-## What each person sees after signing in
-
-- **Fahad (Sales Staff):** a dashboard of his own applications:
-  - how many are with approvers, approved and rejected
-  - where each one sits in the chain
-  - his credit requests by month
-  - how his applications ended
-
-  He is the only one who can start a **New application**.
-- **Suresh, Priya and Khalid (the three approval levels):** a dashboard built around their own desk:
-  - what is **waiting on them**, oldest first, with anything over 3 days marked **Overdue**
-  - their recent decisions
-  - the credit sitting at each desk
-  - credit requested and approved by month
-  - the average days each desk takes, with their own desk highlighted
-  - credit requested by division
-  - outcomes
-- **Everyone:** the full applications list with status filters and search, and the complete application page:
-  - an approval progress tracker
-  - the whole form as submitted
-  - every recommendation so far
-  - **Print**
-
-## The approval chain
-
-The order follows the paper form.
-
-| Status | Who acts next |
-| --- | --- |
-| Pending Level 1 | Divisional Manager / Group Credit Controller |
-| Pending Group CFO | Group CFO |
-| Pending Chairman | G.M. - CCD and Legal / Chairman / Vice Chairman (final sign-off) |
-| Approved | Final. The credit facility is accepted |
-| Rejected | Final. Any approver can reject at their stage, with a reason that everyone can read |
-
-Each approver writes their observations and recommends a credit limit, credit period and mode of payment, just like
-the review sheets. Their name and the time are recorded with the decision, and the next level sees the earlier
-recommendations before deciding.
-
-## Try it in five minutes
-
-1. Sign in as **Fahad** and press **New application**. Fill in the seven short steps (the form saves as you type)
-   and submit.
-2. From the account menu (top right), switch to **Suresh**. The new application is waiting on him. Open it, write a
-   recommendation and press **Approve & forward to Group CFO**.
-3. Switch to **Priya** (Group CFO) and approve, then to **Khalid** (G.M. - CCD and Legal / Chairman) and give the
-   final approval.
-4. To see a rejection, open any application waiting on Priya or Khalid and press **Reject application**.
-5. **Reset demo data** in the side menu brings back the original samples at any time.
-
-## Sample data
-
-The portal starts with 32 sample applications from the last six months, from realistic (but made up) UAE
-contractors and traders, in every state. All companies, people, amounts and documents are invented for the demo.
-
-## Added beyond the brief
-
-These are small additions that directly support the credit decision:
-
-- **Credit checks** on every application. The system automatically flags:
-  - an expired or soon-to-expire trade license
-  - missing documents
-  - a company under three years old
-  - a large request compared with the company's annual sales
-  - missing trade references
-- **Overdue flags:** anything waiting at one desk for more than 3 days is marked, so nothing gets stuck.
-- **Export to CSV:** download the applications list (with the current filter) as a spreadsheet.
-- **Draft autosave:** a half-filled application is saved on the device and restored next time.
-- **Drawn signatures:** sign with a mouse or finger for the undertaking, specimen signatures and the sales
-  recommendation.
-- **Print view:** a clean printout of the full application and its approvals.
-
-## Good to know
-
-- This is a demo. Data is saved in the browser you use, so each person testing on their own computer starts with
-  the same sample data. Signing in is for demonstration only; real company sign-in comes with the backend in the
-  next phase.
-- File uploads record the file name only. Real document storage comes with the backend.
-- Coming next in the side menu (HR requests, Procurement, Fleet operations, Plant & batching) shows where the
-  portal can grow.
+Open CFA-DEMO-0005 as Khalid and return it to Priya with an internal reason. On Priya’s dashboard, open the returned application and return it to Suresh with separate feedback. As Suresh, return it to Fahad with the correction the applicant needs to make. Fahad can see this last reason and can replace a document or edit application details using **Revise application**. Resubmit to Suresh, forward revised recommendations through Priya, and approve as Khalid. The reference, NRC division, applicant and salesperson stay the same throughout.

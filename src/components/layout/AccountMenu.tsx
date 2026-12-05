@@ -105,7 +105,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
                       <span className="block text-xs leading-4 text-muted">{LEVELS[item.role].levelName} · {item.title}</span>
                     </span>
                     <span className="flex flex-none items-center gap-2 text-xs">
-                      {item.role !== 'sales' && waiting > 0 && <span className="num font-medium text-hue">{waiting} waiting</span>}
+                      {item.role !== 'customer' && waiting > 0 && <span className="num font-medium text-hue">{waiting} waiting</span>}
                       {selected && <Check className="size-4 text-ink" strokeWidth={2} />}
                     </span>
                   </button>

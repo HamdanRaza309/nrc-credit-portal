@@ -81,7 +81,7 @@ function MiniTable<Row extends { id: string }>({ rows, columns, empty }: { rows:
 }
 
 export function ApplicationSummary({ form }: { form: CreditApplicationForm }) {
-  const { company, undertaking, sales } = form
+  const { company, undertaking } = form
   const attachedCount = DOCUMENTS.filter((doc) => form.documents[doc.key]).length
 
   return (
@@ -89,7 +89,7 @@ export function ApplicationSummary({ form }: { form: CreditApplicationForm }) {
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-line px-5 py-4">
         <div>
           <p className="text-[15px] font-semibold">Application for Credit Facility</p>
-          <p className="mt-0.5 text-xs text-muted">To National Readymix Concrete Co. L.L.C, P.O. Box 10631, Rashidiya, Dubai</p>
+          <p className="mt-0.5 text-xs text-muted">{form.division || 'Credit facility'} · Ibrahim Lootah Group of Companies</p>
         </div>
         <p className="text-right text-xs leading-5 text-muted">
           Document code <span className="font-mono text-ink">QMS-NRC/CCFAF-F06</span>
@@ -175,7 +175,7 @@ export function ApplicationSummary({ form }: { form: CreditApplicationForm }) {
             { label: 'Name', render: (row) => row.name },
             { label: 'Position', render: (row) => row.position },
             { label: 'Cheque / LPO', render: (row) => row.chequeOrLpo },
-            { label: 'Specimen signature', render: (row) => <SignatureView path={row.specimen} className="ml-auto h-9 w-28 sm:ml-0" /> },
+            { label: 'Specimen signature (simulated)', render: (row) => <SignatureView path={row.specimen} className="ml-auto h-9 w-28 sm:ml-0" /> },
           ]}
         />
       </Section>
@@ -207,6 +207,7 @@ export function ApplicationSummary({ form }: { form: CreditApplicationForm }) {
         </ol>
         <div className="mt-4 grid gap-4 rounded-card bg-raised px-4 py-3.5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr_auto] lg:items-end">
           {[
+            ['Company seal (simulated)', undertaking.seal],
             ['Name', undertaking.signerName],
             ['Title', undertaking.signerTitle],
             ['Company', undertaking.signerCompany],
@@ -217,7 +218,7 @@ export function ApplicationSummary({ form }: { form: CreditApplicationForm }) {
             </div>
           ))}
           <div>
-            <p className="text-xs text-muted">{undertaking.agreed ? 'Agreed and signed' : 'Not yet agreed'}</p>
+            <p className="text-xs text-muted">{undertaking.agreed ? 'Simulated applicant signature' : 'Not yet agreed'}</p>
             <SignatureView path={undertaking.signature} className="h-10 w-32" />
           </div>
         </div>
@@ -240,7 +241,7 @@ export function ApplicationSummary({ form }: { form: CreditApplicationForm }) {
                     {file ? (
                       <>
                         <FileText className="size-3" strokeWidth={1.75} />
-                        <span className="truncate">{file.fileName}</span>
+                        <a className="truncate underline" download={file.fileName} href={file.contentUrl}>{file.fileName}</a>
                       </>
                     ) : (
                       'Missing'
@@ -253,18 +254,6 @@ export function ApplicationSummary({ form }: { form: CreditApplicationForm }) {
         </ul>
       </Section>
 
-      <Section title="For official use: dealing sales staff">
-        <p className="text-xs text-muted">Comments and recommendation for credit limit and credit period</p>
-        <p className="mt-1 whitespace-pre-line text-sm leading-6">{sales.comments || <span className="text-muted">-</span>}</p>
-        <div className="mt-4 flex flex-wrap items-end gap-x-10 gap-y-3">
-          <Facts rows={[['Sales staff', sales.staffName]]} />
-          <Facts rows={[['Date', formatDate(sales.date)]]} />
-          <div>
-            <p className="text-xs text-muted">Signature</p>
-            <SignatureView path={sales.signature} className="h-10 w-32" />
-          </div>
-        </div>
-      </Section>
     </div>
   )
 }

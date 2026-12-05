@@ -3,10 +3,10 @@ import { ArrowDown, ChevronLeft, FileSearch, Printer } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button, ButtonLink, Money, Panel, StatusPill } from '@/components/ui'
 import { formatDate } from '@/lib/format'
-import { STATUS_DESCRIPTION, canSee, isOverdue, isWaitingOn } from '@/lib/workflow'
+import { LEVELS, visibleStatus, isReturned, isOverdue, isWaitingOn } from '@/lib/workflow'
 import { useApplication, useSignedInUser } from '@/store/useCreditStore'
 import { ApplicationSummary } from './ApplicationSummary'
-import { ApprovalTracker } from './ApprovalTracker'
+import { findUser } from '@/data/users'
 import { CreditChecks } from './CreditChecks'
 import { DecisionTrail } from './DecisionTrail'
 import { ReviewPanel } from './ReviewPanel'
@@ -16,7 +16,7 @@ export function ApplicationDetailPage() {
   const application = useApplication(id)
   const user = useSignedInUser()
 
-  if (!application || !canSee(user, application)) {
+  if (!application) {
     return (
       <div className="mx-auto max-w-md py-24 text-center">
         <FileSearch className="mx-auto size-6 text-muted" strokeWidth={1.5} />
@@ -44,11 +44,11 @@ export function ApplicationDetailPage() {
             <span className="font-mono text-ink">{application.id}</span>
           </Link>
         }
-        title={application.company.businessName}
+        title={application.company.businessName || 'Untitled draft'}
         subline={
           <>
-            <Money amount={application.amountRequested} className="text-ink" /> requested for the {application.division} division. Submitted on{' '}
-            {formatDate(application.submittedAt)} by {application.submittedBy}.
+            <Money amount={application.amountRequested} className="text-ink" /> requested for the {application.division} division. {application.status === 'draft' ? 'Draft dated' : 'Submitted on'}{' '}
+            {formatDate(application.submittedAt || application.applicationDate)} by {application.submittedBy}.
           </>
         }
         actions={
@@ -72,27 +72,34 @@ export function ApplicationDetailPage() {
         <Panel
           title={
             <span className="flex flex-wrap items-center gap-2.5">
-              Approval progress <StatusPill status={application.status} waitingOnMe={waitingOnMe} />
+              Approval progress <StatusPill role={user.role} status={application.status} waitingOnMe={waitingOnMe} />
               {isOverdue(application) && <span className="text-xs font-medium text-negative">Overdue at this desk</span>}
             </span>
           }
-          description={STATUS_DESCRIPTION[application.status]}
+          description={application.status === 'draft' ? 'Saved on this device' : visibleStatus(application.status,user.role)}
           className="print-break"
         >
-          <ApprovalTracker application={application} />
+          {isReturned(application.status) && (user.role !== 'customer' || application.status === 'returned_applicant') &&
+            <p className="mb-4 rounded-card bg-raised p-3"><strong>Revision requested</strong><br />{application.history.at(-1)?.reason}</p>}
+          <ol className="space-y-2 text-sm">{application.history.map((event, index) => <li key={index}>
+            <strong>{event.action === 'resubmitted' ? 'Resubmitted · ' : event.action === 'reopened' && user.role !== 'customer' ? 'Reopened · ' : ''}{event.status === 'rejected' ? 'Previous rejection' : visibleStatus(event.status,user.role)}</strong> · {new Date(event.at).toLocaleString()}
+            {user.role !== 'customer' && <> · {event.role === 'system' ? 'Demo migration' : findUser(event.actorId)?.name + ' (' + LEVELS[event.role].label + ')'}</>}
+            {event.reason && (user.role !== 'customer' || event.status === 'returned_applicant') && <p>{event.reason}</p>}
+          </li>)}</ol>
+          {application.status === 'draft' && <ButtonLink to={`/applications/new?draft=${encodeURIComponent(application.id)}`}>Resume draft</ButtonLink>}
         </Panel>
 
-        <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className={user.role === 'customer' ? 'grid gap-3' : 'grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_380px]'}>
           <div className="flex min-w-0 flex-col gap-3">
+            <ReviewPanel key={application.id + user.id + application.status} application={application} />
             <ApplicationSummary form={application} />
-            <ReviewPanel application={application} />
           </div>
-          <aside className="order-first flex flex-col gap-3 xl:order-none">
+          {user.role !== 'customer' && <aside className="order-first flex flex-col gap-3 xl:order-none">
             <CreditChecks application={application} />
             <Panel title="Recommendations" description="Sales staff and management, in order">
               <DecisionTrail application={application} />
             </Panel>
-          </aside>
+          </aside>}
         </div>
       </div>
     </>

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { DESK_SLA_DAYS, LEVELS, REVIEW_STAGES, STATUS_AWAITING, isOverdue } from '@/lib/workflow'
+import { DESK_SLA_DAYS, LEVELS, REVIEW_STAGES, deskForStatus, isOverdue } from '@/lib/workflow'
 import type { CreditApplication, ReviewStage } from '@/types/credit'
 import { BarList } from './BarList'
 import { turnaround } from './chartData'
@@ -21,7 +21,7 @@ export function TurnaroundBars({ applications, highlightStage }: TurnaroundBarsP
   const waiting = useMemo(
     () =>
       REVIEW_STAGES.map((stage) => {
-        const atDesk = applications.filter((app) => app.status === STATUS_AWAITING[stage])
+        const atDesk = applications.filter((app) => deskForStatus(app.status) === stage)
         return { stage, count: atDesk.length, overdue: atDesk.filter(isOverdue).length }
       }),
     [applications],

@@ -40,7 +40,7 @@ export function QueueCard({ user, data }: { user: UserAccount; data: ReturnType<
   const allApplications = useCreditStore((state) => state.applications)
   const { waitingOnMe, myDecisions, applications } = data
 
-  if (user.role === 'sales') {
+  if (user.role === 'customer') {
     const recent = [...applications].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).slice(0, 4)
     return (
       <Panel title="Recent submissions" description="Where each of your applications stands" className="flex flex-col" bodyClassName="flex flex-1 flex-col px-5 pb-4">
@@ -50,7 +50,7 @@ export function QueueCard({ user, data }: { user: UserAccount; data: ReturnType<
               key={app.id}
               app={app}
               meta={`${app.id} · ${formatDate(app.submittedAt)}`}
-              trailing={<StatusPill status={app.status} />}
+              trailing={<StatusPill role={user.role} status={app.status} />}
             />
           ))}
         </ul>
@@ -98,12 +98,12 @@ export function QueueCard({ user, data }: { user: UserAccount; data: ReturnType<
         <>
           <p className="mt-4 text-xs text-muted">Your recent decisions</p>
           <ul className="mt-1 flex flex-col">
-            {myDecisions.slice(0, MAX_ROWS - Math.min(waitingOnMe.length, MAX_ROWS) + 1).map(({ app, review }) => (
+            {myDecisions.slice(0, MAX_ROWS - Math.min(waitingOnMe.length, MAX_ROWS) + 1).map(({ app, review }, index) => (
               <QueueRow
-                key={app.id}
+                key={app.id + index}
                 app={app}
-                meta={`You ${review.decision === 'approved' ? 'approved' : 'rejected'} on ${formatDate(review.decidedAt)}`}
-                trailing={<StatusPill status={app.status} />}
+                meta={`You ${review.stage === 'vice_chairman' ? review.decision : 'forwarded'} on ${formatDate(review.decidedAt)}`}
+                trailing={<StatusPill role={user.role} status={app.status} />}
               />
             ))}
           </ul>

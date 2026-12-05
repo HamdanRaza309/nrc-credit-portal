@@ -1,7 +1,8 @@
-import type { CompanyProfile, CreditApplicationForm, SalesRecommendation, Undertaking } from '@/types/credit'
+import type { CompanyProfile, CreditApplicationForm, Undertaking } from '@/types/credit'
 import type { FormErrors } from '../validation'
 
 export interface StepProps {
+  divisionLocked?: boolean
   form: CreditApplicationForm
   setForm: (update: (form: CreditApplicationForm) => CreditApplicationForm) => void
   errors: FormErrors
@@ -14,7 +15,5 @@ export function fieldSetters(setForm: StepProps['setForm']) {
       setForm((form) => ({ ...form, company: { ...form.company, [key]: value } })),
     undertaking: <K extends keyof Undertaking>(key: K, value: Undertaking[K]) =>
       setForm((form) => ({ ...form, undertaking: { ...form.undertaking, [key]: value } })),
-    sales: <K extends keyof SalesRecommendation>(key: K, value: SalesRecommendation[K]) =>
-      setForm((form) => ({ ...form, sales: { ...form.sales, [key]: value } })),
   }
 }

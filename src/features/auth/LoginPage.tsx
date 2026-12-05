@@ -52,8 +52,8 @@ export function LoginPage() {
         <div className="flex items-center gap-3">
           <BrandMark className="size-9" />
           <div className="leading-tight">
-            <p className="text-sm font-semibold">National Readymix Concrete Co. L.L.C</p>
-            <p className="text-xs text-muted">Ibrahim Lootah Group of Companies</p>
+            <p className="text-sm font-semibold">Ibrahim Lootah Group of Companies</p>
+            <p className="text-xs text-muted">National Readymix and ESI</p>
           </div>
         </div>
 
@@ -64,7 +64,7 @@ export function LoginPage() {
           className="my-auto w-full max-w-sm py-12"
         >
           <h1 className="text-2xl font-semibold tracking-[-0.01em]">Sign in to the operations portal</h1>
-          <p className="mt-2 text-[15px] leading-6 text-muted">Credit facility applications and approvals, from sales to the Chairman's desk.</p>
+          <p className="mt-2 text-[15px] leading-6 text-muted">Credit facility applications and approvals, for National Readymix and ESI.</p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-4">
             <TextField

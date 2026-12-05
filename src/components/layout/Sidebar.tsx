@@ -46,7 +46,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="flex items-center gap-3 px-2">
         <BrandMark />
         <div className="min-w-0 leading-tight">
-          <p className="truncate text-sm font-semibold">National Readymix</p>
+          <p className="truncate text-sm font-semibold">Credit facility portal</p>
           <p className="truncate text-xs text-muted">Ibrahim Lootah Group</p>
         </div>
       </div>

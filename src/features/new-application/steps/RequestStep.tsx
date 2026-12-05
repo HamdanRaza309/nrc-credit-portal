@@ -9,13 +9,13 @@ function parseAmount(text: string): number {
   return digits ? Number(digits) : 0
 }
 
-export function RequestStep({ form, setForm, errors }: StepProps) {
+export function RequestStep({ form, setForm, errors, divisionLocked }: StepProps) {
   return (
     <StepSection title="Credit facility requested" description="We hereby apply for the extension of credit facility for a sum of Dhs, for purchase of items or services from your division.">
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
           label="Amount requested"
-          prefix="Dhs"
+          prefix="AED"
           inputMode="numeric"
           placeholder="500,000"
           value={form.amountRequested ? formatDhs(form.amountRequested) : ''}
@@ -24,7 +24,7 @@ export function RequestStep({ form, setForm, errors }: StepProps) {
           required
         />
         <SelectField
-          label="Division"
+          label="Division" disabled={divisionLocked}
           value={form.division}
           onValueChange={(division) => setForm((current) => ({ ...current, division }))}
           options={DIVISIONS}

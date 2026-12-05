@@ -15,21 +15,21 @@ interface Kpi {
 }
 
 export function KpiStrip({ role, data }: KpiStripProps) {
-  const { applications, waitingOnMe, inReview, approved, rejected, totals } = data
-  const isSales = role === 'sales'
+  const { applications, waitingOnMe, inReview, approved, returned, totals } = data
+  const isCustomer = role === 'customer'
 
   const kpis: Kpi[] = [
     { label: 'Total applications', value: applications.length, note: `Dhs ${formatDhs(totals.requested)} requested` },
-    isSales
+    isCustomer
       ? { label: 'In review', value: inReview.length, note: `Dhs ${formatDhs(totals.inReview)} with approvers` }
       : {
-          label: 'Pending my approval',
+          label: 'Waiting on me',
           value: waitingOnMe.length,
           note: waitingOnMe.length ? `Dhs ${formatDhs(totals.waitingOnMe)} to decide` : 'Nothing waiting on you',
           highlight: waitingOnMe.length > 0,
         },
     { label: 'Fully approved', value: approved.length, note: `Dhs ${formatDhs(totals.approvedLimits)} in approved limits` },
-    { label: 'Rejected', value: rejected.length, note: rejected.length ? `Dhs ${formatDhs(totals.rejected)} declined` : 'None declined' },
+    { label: 'Awaiting revision', value: returned.length, note: returned.length ? `Dhs ${formatDhs(totals.returned)} awaiting revision` : 'None awaiting revision' },
   ]
 
   return (

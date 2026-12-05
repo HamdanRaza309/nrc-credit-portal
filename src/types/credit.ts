@@ -1,8 +1,8 @@
-export type UserRole = 'sales' | 'divisional' | 'cfo' | 'chairman'
+export type UserRole = 'customer' | 'sales' | 'gm' | 'vice_chairman'
 
-export type ReviewStage = Exclude<UserRole, 'sales'>
+export type ReviewStage = Exclude<UserRole, 'customer'>
 
-export type ApplicationStatus = 'pending_l1' | 'pending_cfo' | 'pending_chairman' | 'approved' | 'rejected'
+export type ApplicationStatus = 'draft' | 'submitted' | 'sales_review' | 'gm_review' | 'vc_review' | 'approved' | 'returned_applicant' | 'returned_sales' | 'returned_gm'
 
 export type FirmType = 'sole_proprietor' | 'partnership' | 'llc' | 'corporation'
 
@@ -56,6 +56,7 @@ export interface Affiliate {
 }
 
 export interface AttachedDocument {
+  contentUrl: string
   fileName: string
   sizeKb: number
 }
@@ -80,6 +81,7 @@ export interface CompanyProfile {
 
 export interface Undertaking {
   paymentTerms: string
+  seal: string
   agreed: boolean
   signerName: string
   signerTitle: string
@@ -87,14 +89,6 @@ export interface Undertaking {
   signature: string
 }
 
-export interface SalesRecommendation {
-  comments: string
-  staffName: string
-  signature: string
-  date: string
-}
-
-/** Everything the applicant and sales staff fill in (form Part A). */
 export interface CreditApplicationForm {
   applicationDate: string
   amountRequested: number
@@ -107,7 +101,8 @@ export interface CreditApplicationForm {
   affiliates: Affiliate[]
   undertaking: Undertaking
   documents: Partial<Record<DocumentKey, AttachedDocument>>
-  sales: SalesRecommendation
+  formKey: string
+  ownerId: string
 }
 
 export interface UserAccount {
@@ -124,6 +119,8 @@ export interface UserAccount {
 }
 
 export interface ApprovalStageData {
+  verification: string[]
+  customerMessage: string
   stage: ReviewStage
   reviewerId: string
   decision: 'approved' | 'rejected'
@@ -139,8 +136,20 @@ export interface ApprovalStageData {
 export interface CreditApplication extends CreditApplicationForm {
   id: string
   status: ApplicationStatus
+  revisionDraft?: CreditApplicationForm
+  assignedSalesId: string | null
+  history: WorkflowEvent[]
   submittedAt: string
   submittedById: string
   submittedBy: string
   reviews: ApprovalStageData[]
+}
+
+export interface WorkflowEvent {
+  action?: 'returned' | 'resubmitted' | 'reopened'
+  reason?: string
+  actorId: string
+  role: UserRole | 'system'
+  at: string
+  status: ApplicationStatus | 'rejected'
 }

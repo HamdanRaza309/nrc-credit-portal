@@ -97,9 +97,9 @@ export function DynamicRows<Row extends { id: string }>({
                 <button
                   type="button"
                   onClick={() => removeRow(row.id)}
-                  disabled={rows.length === 1}
+                  disabled={rows.length === 1 && !['affiliates', 'tradeReferences'].includes(name)}
                   aria-label={`Remove row ${rowIndex + 1}`}
-                  title={rows.length === 1 ? 'At least one row stays on the form' : 'Remove this row'}
+                  title="Remove this row"
                   className="inline-flex h-10 items-center justify-center gap-2 justify-self-start rounded-control px-2 text-[13px] text-muted transition-colors hover:bg-pill-negative-bg hover:text-negative disabled:pointer-events-none disabled:opacity-40 sm:w-10 sm:justify-self-auto sm:px-0"
                 >
                   <Trash2 className="size-4" strokeWidth={1.6} />

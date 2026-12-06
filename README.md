@@ -63,7 +63,7 @@ SELECT message FROM mail_jobs WHERE transport='capture' ORDER BY id DESC LIMIT 2
 
 Investigate failed jobs and sender quotas before retrying. After resolving the cause, reset a specific failed row with a bound job ID: `UPDATE mail_jobs SET status='retry',attempts=0,due=0 WHERE id=? AND status='failed'`. Restrict operational access to the database. A capture delivery never connects to Gmail.
 
-To switch providers, implement the typed `EmailTransport.send(message)` contract in `backend/src/email`, register its configuration in `backend/src/config.ts` and factory in `transports.ts`, and select it with EMAIL_TRANSPORT. Keep routing and templates in `messages.ts`. Drain the old provider before switching, or stop workers and deliberately reassign its pending/retry rows to the new provider after checking acceptance. Keep capture jobs isolated.
+To switch providers, implement the typed `EmailTransport.send(message)` contract in `backend/src/email`, register its configuration in `backend/src/config.ts` and factory in `transports.ts`, and select it with EMAIL_TRANSPORT. All transactional templates live in `backend/src/email/templates/`: edit an individual role/event entry in `registry.ts`, or update the shared branded layout in `render.ts`. The registry keeps each subject, preview, heading, body and button label together, and the renderer produces both HTML and plain text. Keep routing, the outbox worker and the Gmail adapter separate from templates. Drain the old provider before switching, or stop workers and deliberately reassign pending/retry rows to the new provider after checking acceptance. Keep capture jobs isolated.
 
 ### Designated inbox smoke test
 

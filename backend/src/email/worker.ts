@@ -14,7 +14,8 @@ export async function deliverOne(db:DatabaseSync, provider:string, transport:Ema
   if (!job) return false
   const attempts=Number(job.attempts)
   const message = JSON.parse(String(job.message))
-  const reference = String(message.subject).split(' · ')[0]
+  const referenceMatch = String(message.subject).match(/CFA-[A-Za-z0-9-]+/)
+  const reference = referenceMatch?.[0] ?? 'unknown'
   try {
     if (redirectTo) message.to = redirectTo
     await transport.send(message)

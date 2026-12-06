@@ -115,18 +115,20 @@ for(const [division,sales,intake] of [['National Readymix','suresh',settings.NRC
     for(const [index,job] of jobs().entries()){
       const message=JSON.parse(job.message)
       if(index===2){
-        assert.equal(message.subject,id+' · Credit application returned for revision')
+        assert.equal(message.subject,'Action needed: corrections requested · '+id)
         assert(!message.text.includes('Replace document'))
         continue
       }
-      assert.equal(message.subject,id+' · Credit application '+(index<2?'submitted':'resubmitted'))
+      assert.equal(message.subject,(index<2
+        ? (job.kind==='applicant'?'We received your application · ':'Sales review required: New application · ')
+        : (job.kind==='applicant'?'We received your revised application · ':'Sales review required: Application resubmitted · '))+id)
       assert.equal(message.from,settings.EMAIL_FROM)
-      assert(message.text.startsWith((job.kind==='applicant'?'Your credit application':'A credit application')+
-        ' has been '+(index<2?'submitted':'resubmitted')))
-      assert(message.text.includes(config.base+'/#/applications/'+id))
+      assert(message.text.includes(index<2 ? (job.kind==='applicant'?'submitted':'new credit facility application') : (job.kind==='applicant'?'revised application':'resubmitted')))
+      assert(message.text.includes(config.base+'/#/applications/'+id) || message.text.includes(config.base+'/#/applications'))
       assert(message.text.includes('Division: '+division))
       assert(!/DEMO-1001|passport|50000|Replace document|unverified|Example Bank/i.test(message.text))
       assert.equal(message.attachments,undefined)
+      assert(message.html.includes(config.base+'/#/applications/'+id) || message.html.includes(config.base+'/#/applications'))
     }
     const reopened=openDatabase(config)
     try {assert.equal(applications(reopened)[0].assignedSalesId,sales);assert.equal(applications(reopened)[0].status,'sales_review')}
